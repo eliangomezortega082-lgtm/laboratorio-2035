@@ -89,7 +89,6 @@
       <a-box width="0.08" height="0.06" depth="11.5" position="3.2 5.25 -1" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.1"></a-box>
     </a-entity>
 
-    <!-- Ficha / tablero liberado al mirar una estación -->
     <a-entity id="vr-info-board" position="0 2.55 -6.2" visible="false" scale="0.85 0.85 1">
       <a-plane width="4.8" height="1.5" material="color: #ffffff; roughness: 0.25; side: double"></a-plane>
       <a-plane id="board-border" width="4.88" height="1.58" position="0 0 -0.015" material="color: #009dff; emissive: #00a8ff; emissiveIntensity: 0.85; side: double"></a-plane>
@@ -156,44 +155,48 @@
   <script>
     (function paintTextures() {
       const floorCanvas = document.getElementById("floor-grid-canvas");
-      const fctx = floorCanvas.getContext("2d");
-      fctx.fillStyle = "#f4f9ff";
-      fctx.fillRect(0, 0, 1024, 1024);
+      if (floorCanvas) {
+        const fctx = floorCanvas.getContext("2d");
+        fctx.fillStyle = "#f4f9ff";
+        fctx.fillRect(0, 0, 1024, 1024);
 
-      fctx.strokeStyle = "#cde4f7";
-      fctx.lineWidth = 3;
-      for (let i = 0; i <= 1024; i += 128) {
-        fctx.beginPath();
-        fctx.moveTo(i, 0);
-        fctx.lineTo(i, 1024);
-        fctx.stroke();
+        fctx.strokeStyle = "#cde4f7";
+        fctx.lineWidth = 3;
+        for (let i = 0; i <= 1024; i += 128) {
+          fctx.beginPath();
+          fctx.moveTo(i, 0);
+          fctx.lineTo(i, 1024);
+          fctx.stroke();
 
-        fctx.beginPath();
-        fctx.moveTo(0, i);
-        fctx.lineTo(1024, i);
-        fctx.stroke();
+          fctx.beginPath();
+          fctx.moveTo(0, i);
+          fctx.lineTo(1024, i);
+          fctx.stroke();
+        }
+
+        fctx.strokeStyle = "#00a8ff";
+        fctx.lineWidth = 6;
+        fctx.strokeRect(256, 256, 512, 512);
       }
-
-      fctx.strokeStyle = "#00a8ff";
-      fctx.lineWidth = 6;
-      fctx.strokeRect(256, 256, 512, 512);
 
       const wallCanvas = document.getElementById("wall-panel-canvas");
-      const wctx = wallCanvas.getContext("2d");
-      wctx.fillStyle = "#e8f2fc";
-      wctx.fillRect(0, 0, 1024, 512);
+      if (wallCanvas) {
+        const wctx = wallCanvas.getContext("2d");
+        wctx.fillStyle = "#e8f2fc";
+        wctx.fillRect(0, 0, 1024, 512);
 
-      wctx.strokeStyle = "#b7d8f5";
-      wctx.lineWidth = 4;
-      for (let x = 64; x < 1024; x += 256) {
-        wctx.strokeRect(x, 48, 192, 416);
+        wctx.strokeStyle = "#b7d8f5";
+        wctx.lineWidth = 4;
+        for (let x = 64; x < 1024; x += 256) {
+          wctx.strokeRect(x, 48, 192, 416);
+        }
+
+        wctx.fillStyle = "#00a8ff";
+        wctx.fillRect(0, 468, 1024, 10);
       }
-
-      wctx.fillStyle = "#00a8ff";
-      wctx.fillRect(0, 468, 1024, 10);
     })();
 
-    function createStationSignTexture(titleText, subtitleText, accentHex = "#0055aa") {
+    function createStationSignTexture(titleText, subtitleText, accentHex) {
       const c = document.createElement("canvas");
       c.width = 768;
       c.height = 256;
@@ -206,7 +209,7 @@
       ctx.lineWidth = 10;
       ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
 
-      ctx.fillStyle = accentHex;
+      ctx.fillStyle = accentHex || "#0055aa";
       ctx.font = "bold 34px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(titleText, c.width / 2, 92);
@@ -216,7 +219,9 @@
       ctx.fillText(subtitleText, c.width / 2, 156);
 
       const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
+      if (THREE.SRGBColorSpace) {
+        tex.colorSpace = THREE.SRGBColorSpace;
+      }
       tex.needsUpdate = true;
       return tex;
     }
@@ -332,4 +337,605 @@
 
     function setProgressRing(ratio) {
       const clamped = Math.max(0, Math.min(1, ratio));
-      const
+      const angle = Math.max(0.001, clamped * 360);
+      reticleProgress.setAttribute("theta-length", angle.toFixed(2));
+      const active = clamped > 0;
+      reticleOuter.setAttribute("material", {
+        color: active ? "#0077ff" : "#05070a",
+        shader: "flat",
+        side: "double"
+      });
+      reticleDot.setAttribute("material", {
+        color: active ? "#0077ff" : "#05070a",
+        shader: "flat",
+        side: "double"
+      });
+    }
+
+    function revealInfoBoard(title, subtitle, body) {
+      infoBoard.setAttribute("visible", "true");
+      infoBoard.removeAttribute("animation__pop");
+      infoBoard.setAttribute("scale", "0.85 0.85 1");
+      infoBoard.setAttribute(
+        "animation__pop",
+        "property: scale; from: 0.85 0.85 1; to: 1 1 1; dur: 280; easing: easeOutCubic"
+      );
+      boardTitle.setAttribute("value", title);
+      boardSubtitle.setAttribute("value", subtitle);
+      boardBody.setAttribute("value", body);
+    }
+
+    function setSecurityLightsState(mode) {
+      const bar = document.getElementById("sec-light-bar");
+      const orbLeft = document.getElementById("sec-light-left");
+      const orbRight = document.getElementById("sec-light-right");
+      const beam = document.getElementById("sec-light-beam");
+
+      if (mode === "danger") {
+        if (bar) bar.setAttribute("material", "color: #ff6a00; emissive: #ff4400; emissiveIntensity: 1.5");
+        if (orbLeft) orbLeft.setAttribute("material", "color: #ff5500; emissive: #ff3300; emissiveIntensity: 1.6");
+        if (orbRight) orbRight.setAttribute("material", "color: #ff8800; emissive: #ff5500; emissiveIntensity: 1.5");
+        if (beam) beam.setAttribute("material", "color: #ff8833; emissive: #ff5500; emissiveIntensity: 1.1; opacity: 0.75; transparent: true; side: double");
+        boardBorder.setAttribute("material", "color: #ff7700; emissive: #ff5500; emissiveIntensity: 1.15; side: double");
+      } else if (mode === "containment") {
+        if (bar) bar.setAttribute("material", "color: #00e5ff; emissive: #00b7ff; emissiveIntensity: 1.35");
+        if (orbLeft) orbLeft.setAttribute("material", "color: #00d4ff; emissive: #009dff; emissiveIntensity: 1.35");
+        if (orbRight) orbRight.setAttribute("material", "color: #38f2ff; emissive: #00b7ff; emissiveIntensity: 1.35");
+        if (beam) beam.setAttribute("material", "color: #5cd6ff; emissive: #00a8ff; emissiveIntensity: 0.95; opacity: 0.7; transparent: true; side: double");
+        boardBorder.setAttribute("material", "color: #00b7ff; emissive: #00d4ff; emissiveIntensity: 1.0; side: double");
+      } else {
+        if (bar) bar.setAttribute("material", "color: #00b7ff; emissive: #009dff; emissiveIntensity: 1.0");
+        if (orbLeft) orbLeft.setAttribute("material", "color: #00a8ff; emissive: #0088ff; emissiveIntensity: 0.95");
+        if (orbRight) orbRight.setAttribute("material", "color: #00a8ff; emissive: #0088ff; emissiveIntensity: 0.95");
+        if (beam) beam.setAttribute("material", "color: #66d9ff; emissive: #00a8ff; emissiveIntensity: 0.8; opacity: 0.65; transparent: true; side: double");
+        boardBorder.setAttribute("material", "color: #009dff; emissive: #00a8ff; emissiveIntensity: 0.85; side: double");
+      }
+    }
+
+    function startSecurityAlertSimulation(station) {
+      alertSimActive = true;
+      alertSimStart = performance.now();
+      lastAlertPhase = null;
+      revealInfoBoard(
+        station.label,
+        station.subtitle,
+        "FASE 1/2: Detección de riesgo químico. Activando luces de alerta y volviendo al estado original..."
+      );
+      setSecurityLightsState("danger");
+    }
+
+    function selectStation(station) {
+      if (station.kind !== "security") {
+        alertSimActive = false;
+        lastAlertPhase = null;
+        setSecurityLightsState("original");
+        revealInfoBoard(station.label, station.subtitle, station.narration);
+      } else {
+        startSecurityAlertSimulation(station);
+      }
+
+      STATIONS.forEach(s => {
+        const ring = document.getElementById("table-ring-" + s.id);
+        if (ring) {
+          const isSelected = s.id === station.id;
+          ring.setAttribute("material", {
+            color: isSelected ? "#00e5ff" : "#009dff",
+            emissive: isSelected ? "#00e5ff" : "#00b7ff",
+            emissiveIntensity: isSelected ? 1.4 : 0.8,
+            side: "double"
+          });
+        }
+      });
+
+      speakText(station.narration);
+    }
+
+    function buildLargeAnimatedScreen(station, group) {
+      const screenRig = document.createElement("a-entity");
+      screenRig.setAttribute("id", "screen-rig-" + station.id);
+      screenRig.setAttribute("position", "0 1.62 -0.14");
+      screenRig.setAttribute(
+        "animation__float",
+        "property: position; from: 0 1.59 -0.14; to: 0 1.65 -0.14; dir: alternate; loop: true; dur: 2500; easing: easeInOutSine"
+      );
+
+      const outerFrame = document.createElement("a-box");
+      outerFrame.setAttribute("width", "2.26");
+      outerFrame.setAttribute("height", "1.34");
+      outerFrame.setAttribute("depth", "0.05");
+      outerFrame.setAttribute("position", "0 0 -0.03");
+      outerFrame.setAttribute("material", "color: #07192d; metalness: 0.35; roughness: 0.25");
+
+      const glowBorder = document.createElement("a-box");
+      glowBorder.setAttribute("width", "2.31");
+      glowBorder.setAttribute("height", "1.39");
+      glowBorder.setAttribute("depth", "0.025");
+      glowBorder.setAttribute("position", "0 0 -0.045");
+      glowBorder.setAttribute("material", "color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 0.95");
+      glowBorder.setAttribute(
+        "animation__glow",
+        "property: material.emissiveIntensity; from: 0.75; to: 1.35; dir: alternate; loop: true; dur: 2200; easing: easeInOutSine"
+      );
+
+      const photoClip = document.createElement("a-entity");
+      photoClip.setAttribute("position", "0 0 0.008");
+
+      const photoPlane = document.createElement("a-plane");
+      photoPlane.setAttribute("width", "2.12");
+      photoPlane.setAttribute("height", "1.2");
+      photoPlane.setAttribute("material", "color: #dceeff; side: double; roughness: 0.2; metalness: 0.05");
+      photoPlane.setAttribute(
+        "animation__kenburns",
+        "property: scale; from: 1 1 1; to: 1.07 1.07 1; dir: alternate; loop: true; dur: 4200; easing: easeInOutSine"
+      );
+      photoPlane.setAttribute(
+        "animation__pan",
+        "property: position; from: -0.03 0.015 0; to: 0.03 -0.015 0; dir: alternate; loop: true; dur: 4200; easing: easeInOutSine"
+      );
+
+      photoClip.appendChild(photoPlane);
+      screenRig.appendChild(glowBorder);
+      screenRig.appendChild(photoClip);
+      screenRig.appendChild(outerFrame);
+      group.appendChild(screenRig);
+
+      const probe = new Image();
+      probe.onload = () => {
+        const tex = new THREE.Texture(probe);
+        if (THREE.SRGBColorSpace) {
+          tex.colorSpace = THREE.SRGBColorSpace;
+        }
+        tex.needsUpdate = true;
+
+        const applyTex = () => {
+          const mesh = photoPlane.getObject3D("mesh");
+          if (mesh && mesh.material) {
+            mesh.material.map = tex;
+            mesh.material.color.set("#ffffff");
+            mesh.material.needsUpdate = true;
+          }
+        };
+
+        if (photoPlane.getObject3D("mesh")) {
+          applyTex();
+        } else {
+          photoPlane.addEventListener("loaded", applyTex, { once: true });
+        }
+      };
+      probe.src = station.imgSrc;
+    }
+
+    function createIndustrialRobotArm(sideSign) {
+      const armRoot = document.createElement("a-entity");
+      armRoot.setAttribute("position", (sideSign * 0.68) + " 0.87 0.22");
+      armRoot.setAttribute(
+        "animation__yaw",
+        "property: rotation; from: 0 " + (sideSign * 34) + " 0; to: 0 " + (sideSign * -34) + " 0; dir: alternate; loop: true; dur: 1700; easing: easeInOutSine"
+      );
+
+      const pedestalCol = document.createElement("a-cylinder");
+      pedestalCol.setAttribute("radius", "0.085");
+      pedestalCol.setAttribute("height", "0.18");
+      pedestalCol.setAttribute("position", "0 0.09 0");
+      pedestalCol.setAttribute("material", "color: #d8e8f8; metalness: 0.45; roughness: 0.25");
+
+      const baseRing = document.createElement("a-cylinder");
+      baseRing.setAttribute("radius", "0.11");
+      baseRing.setAttribute("height", "0.035");
+      baseRing.setAttribute("position", "0 0.018 0");
+      baseRing.setAttribute("material", "color: #0b2540; metalness: 0.55; roughness: 0.25");
+
+      const shoulderPivot = document.createElement("a-entity");
+      shoulderPivot.setAttribute("position", "0 0.18 0");
+      shoulderPivot.setAttribute(
+        "animation__shoulder",
+        "property: rotation; from: -26 0 " + (sideSign * -18) + "; to: 28 0 " + (sideSign * 22) + "; dir: alternate; loop: true; dur: 1450; easing: easeInOutSine"
+      );
+
+      const shoulderCap = document.createElement("a-cylinder");
+      shoulderCap.setAttribute("radius", "0.075");
+      shoulderCap.setAttribute("height", "0.13");
+      shoulderCap.setAttribute("rotation", "0 0 90");
+      shoulderCap.setAttribute("material", "color: #009dff; emissive: #0077cc; emissiveIntensity: 0.75");
+
+      const upperLink = document.createElement("a-box");
+      upperLink.setAttribute("width", "0.08");
+      upperLink.setAttribute("height", "0.28");
+      upperLink.setAttribute("depth", "0.08");
+      upperLink.setAttribute("position", "0 0.14 0.03");
+      upperLink.setAttribute("rotation", "16 0 0");
+      upperLink.setAttribute("material", "color: #ffffff; metalness: 0.35; roughness: 0.22");
+
+      const elbowPivot = document.createElement("a-entity");
+      elbowPivot.setAttribute("position", "0 0.27 0.07");
+      elbowPivot.setAttribute(
+        "animation__elbow",
+        "property: rotation; from: 38 0 " + (sideSign * 24) + "; to: -34 0 " + (sideSign * -28) + "; dir: alternate; loop: true; dur: 1200; easing: easeInOutSine"
+      );
+
+      const elbowDrum = document.createElement("a-cylinder");
+      elbowDrum.setAttribute("radius", "0.06");
+      elbowDrum.setAttribute("height", "0.11");
+      elbowDrum.setAttribute("rotation", "0 0 90");
+      elbowDrum.setAttribute("material", "color: #0b2540; metalness: 0.55; roughness: 0.25");
+
+      const foreLink = document.createElement("a-box");
+      foreLink.setAttribute("width", "0.068");
+      foreLink.setAttribute("height", "0.22");
+      foreLink.setAttribute("depth", "0.068");
+      foreLink.setAttribute("position", "0 0.11 0.05");
+      foreLink.setAttribute("rotation", "28 0 0");
+      foreLink.setAttribute("material", "color: #e6f2ff; metalness: 0.4; roughness: 0.22");
+
+      const gripperGroup = document.createElement("a-entity");
+      gripperGroup.setAttribute("position", "0 0.21 0.1");
+      gripperGroup.setAttribute("rotation", "35 0 0");
+      gripperGroup.setAttribute(
+        "animation__wrist",
+        "property: rotation; from: 15 " + (sideSign * -28) + " 0; to: 52 " + (sideSign * 28) + " 0; dir: alternate; loop: true; dur: 1000; easing: easeInOutSine"
+      );
+
+      const wristBase = document.createElement("a-cylinder");
+      wristBase.setAttribute("radius", "0.045");
+      wristBase.setAttribute("height", "0.05");
+      wristBase.setAttribute("material", "color: #00b7ff; emissive: #009dff; emissiveIntensity: 0.95");
+
+      const jawL = document.createElement("a-box");
+      jawL.setAttribute("width", "0.022");
+      jawL.setAttribute("height", "0.085");
+      jawL.setAttribute("depth", "0.032");
+      jawL.setAttribute("position", "-0.036 0.055 0");
+      jawL.setAttribute("animation__jawL", "property: rotation; from: 0 0 -8; to: 0 0 -26; dir: alternate; loop: true; dur: 850; easing: easeInOutSine");
+      jawL.setAttribute("material", "color: #0b2540; metalness: 0.55; roughness: 0.25");
+
+      const jawR = document.createElement("a-box");
+      jawR.setAttribute("width", "0.022");
+      jawR.setAttribute("height", "0.085");
+      jawR.setAttribute("depth", "0.032");
+      jawR.setAttribute("position", "0.036 0.055 0");
+      jawR.setAttribute("animation__jawR", "property: rotation; from: 0 0 8; to: 0 0 26; dir: alternate; loop: true; dur: 850; easing: easeInOutSine");
+      jawR.setAttribute("material", "color: #0b2540; metalness: 0.55; roughness: 0.25");
+
+      gripperGroup.appendChild(wristBase);
+      gripperGroup.appendChild(jawL);
+      gripperGroup.appendChild(jawR);
+
+      elbowPivot.appendChild(elbowDrum);
+      elbowPivot.appendChild(foreLink);
+      elbowPivot.appendChild(gripperGroup);
+
+      shoulderPivot.appendChild(shoulderCap);
+      shoulderPivot.appendChild(upperLink);
+      shoulderPivot.appendChild(elbowPivot);
+
+      armRoot.appendChild(baseRing);
+      armRoot.appendChild(pedestalCol);
+      armRoot.appendChild(shoulderPivot);
+
+      return armRoot;
+    }
+
+    function buildStationElements(station, group) {
+      const tableTop = document.createElement("a-box");
+      tableTop.setAttribute("width", "2.15");
+      tableTop.setAttribute("height", "0.1");
+      tableTop.setAttribute("depth", "1.15");
+      tableTop.setAttribute("position", "0 0.82 0");
+      tableTop.setAttribute("material", "color: #ffffff; metalness: 0.3; roughness: 0.25");
+
+      const tableTrim = document.createElement("a-box");
+      tableTrim.setAttribute("width", "2.19");
+      tableTrim.setAttribute("height", "0.025");
+      tableTrim.setAttribute("depth", "1.19");
+      tableTrim.setAttribute("position", "0 0.77 0");
+      tableTrim.setAttribute("material", "color: #00a8ff; emissive: #00b7ff; emissiveIntensity: 0.9");
+
+      const pedestal = document.createElement("a-box");
+      pedestal.setAttribute("width", "1.45");
+      pedestal.setAttribute("height", "0.76");
+      pedestal.setAttribute("depth", "0.72");
+      pedestal.setAttribute("position", "0 0.38 0");
+      pedestal.setAttribute("material", "color: #dcebfa; metalness: 0.35; roughness: 0.3");
+
+      const floorRing = document.createElement("a-ring");
+      floorRing.setAttribute("id", "table-ring-" + station.id);
+      floorRing.setAttribute("rotation", "-90 0 0");
+      floorRing.setAttribute("radius-inner", "1.2");
+      floorRing.setAttribute("radius-outer", "1.34");
+      floorRing.setAttribute("position", "0 0.02 0");
+      floorRing.setAttribute("material", "color: #009dff; emissive: #00b7ff; emissiveIntensity: 0.8; side: double");
+
+      group.appendChild(tableTop);
+      group.appendChild(tableTrim);
+      group.appendChild(pedestal);
+      group.appendChild(floorRing);
+
+      buildLargeAnimatedScreen(station, group);
+
+      if (station.kind === "ai") {
+        const aiRig = document.createElement("a-entity");
+        aiRig.setAttribute("position", "1.36 1.52 0.06");
+        aiRig.setAttribute(
+          "animation__hoverAi",
+          "property: position; from: 1.36 1.48 0.06; to: 1.36 1.56 0.08; dir: alternate; loop: true; dur: 2200; easing: easeInOutSine"
+        );
+
+        const dock = document.createElement("a-cylinder");
+        dock.setAttribute("radius", "0.17");
+        dock.setAttribute("height", "0.05");
+        dock.setAttribute("position", "0 -0.34 0");
+        dock.setAttribute("material", "color: #081e36; metalness: 0.5; roughness: 0.25");
+
+        const core = document.createElement("a-octahedron");
+        core.setAttribute("radius", "0.13");
+        core.setAttribute("position", "0 0.02 0");
+        core.setAttribute("animation", "property: rotation; to: 0 360 360; loop: true; dur: 4600; easing: linear");
+        core.setAttribute("material", "color: #b8f1ff; emissive: #00c8ff; emissiveIntensity: 1.35");
+
+        const ringA = document.createElement("a-torus");
+        ringA.setAttribute("radius", "0.26");
+        ringA.setAttribute("radius-tubular", "0.015");
+        ringA.setAttribute("position", "0 0.02 0");
+        ringA.setAttribute("rotation", "25 0 0");
+        ringA.setAttribute("animation", "property: rotation; to: 385 360 180; loop: true; dur: 5400; easing: linear");
+        ringA.setAttribute("material", "color: #38c6ff; emissive: #009dff; emissiveIntensity: 1.15");
+
+        const ringB = document.createElement("a-torus");
+        ringB.setAttribute("radius", "0.21");
+        ringB.setAttribute("radius-tubular", "0.013");
+        ringB.setAttribute("position", "0 0.02 0");
+        ringB.setAttribute("rotation", "-40 30 0");
+        ringB.setAttribute("animation", "property: rotation; to: -400 390 -360; loop: true; dur: 4200; easing: linear");
+        ringB.setAttribute("material", "color: #8ae4ff; emissive: #00b7ff; emissiveIntensity: 1.1");
+
+        const barOffsets = [-0.14, -0.07, 0, 0.07, 0.14];
+        const barDurs = [820, 640, 520, 710, 880];
+        barOffsets.forEach((xOff, idx) => {
+          const eqBar = document.createElement("a-box");
+          eqBar.setAttribute("width", "0.032");
+          eqBar.setAttribute("height", "0.14");
+          eqBar.setAttribute("depth", "0.032");
+          eqBar.setAttribute("position", xOff + " -0.22 0.04");
+          eqBar.setAttribute("material", "color: #00d4ff; emissive: #00a8ff; emissiveIntensity: 1.15");
+          eqBar.setAttribute(
+            "animation__wave",
+            "property: scale; from: 1 0.45 1; to: 1 1.65 1; dir: alternate; loop: true; dur: " + barDurs[idx] + "; easing: easeInOutSine"
+          );
+          aiRig.appendChild(eqBar);
+        });
+
+        aiRig.appendChild(dock);
+        aiRig.appendChild(core);
+        aiRig.appendChild(ringA);
+        aiRig.appendChild(ringB);
+        group.appendChild(aiRig);
+      } else if (station.kind === "holo") {
+        const holoRig = document.createElement("a-entity");
+        holoRig.setAttribute("position", "1.36 1.54 0.08");
+        holoRig.setAttribute(
+          "animation__bob",
+          "property: position; from: 1.36 1.46 0.08; to: 1.36 1.62 0.14; dir: alternate; loop: true; dur: 2100; easing: easeInOutSine"
+        );
+
+        const emitter = document.createElement("a-cylinder");
+        emitter.setAttribute("radius", "0.18");
+        emitter.setAttribute("height", "0.06");
+        emitter.setAttribute("position", "0 -0.32 0");
+        emitter.setAttribute("material", "color: #0b2540; metalness: 0.5; roughness: 0.25");
+
+        const planetGroup = document.createElement("a-entity");
+        planetGroup.setAttribute("rotation", "18 0 -14");
+        planetGroup.setAttribute(
+          "animation__spin",
+          "property: rotation; to: 18 720 -14; loop: true; dur: 4200; easing: linear"
+        );
+
+        const globe = document.createElement("a-sphere");
+        globe.setAttribute("radius", "0.17");
+        globe.setAttribute("segments-width", "20");
+        globe.setAttribute("segments-height", "16");
+        globe.setAttribute("material", "color: #66dcff; emissive: #009dff; emissiveIntensity: 1.15; wireframe: true");
+
+        const innerCore = document.createElement("a-sphere");
+        innerCore.setAttribute("radius", "0.11");
+        innerCore.setAttribute("material", "color: #b8f0ff; emissive: #00c8ff; emissiveIntensity: 1.0; opacity: 0.85; transparent: true");
+
+        const equatorRing = document.createElement("a-torus");
+        equatorRing.setAttribute("radius", "0.25");
+        equatorRing.setAttribute("radius-tubular", "0.015");
+        equatorRing.setAttribute("rotation", "82 0 0");
+        equatorRing.setAttribute("material", "color: #38c6ff; emissive: #0088ff; emissiveIntensity: 1.1");
+
+        planetGroup.appendChild(globe);
+        planetGroup.appendChild(innerCore);
+        planetGroup.appendChild(equatorRing);
+
+        const outerOrbit = document.createElement("a-torus");
+        outerOrbit.setAttribute("radius", "0.31");
+        outerOrbit.setAttribute("radius-tubular", "0.014");
+        outerOrbit.setAttribute("rotation", "55 25 0");
+        outerOrbit.setAttribute(
+          "animation__orbit",
+          "property: rotation; to: 415 385 360; loop: true; dur: 3800; easing: linear"
+        );
+        outerOrbit.setAttribute("material", "color: #8ae4ff; emissive: #00b7ff; emissiveIntensity: 1.1");
+
+        const moonPivot = document.createElement("a-entity");
+        moonPivot.setAttribute(
+          "animation__moonRev",
+          "property: rotation; to: 0 360 180; loop: true; dur: 2600; easing: linear"
+        );
+
+        const moonNode = document.createElement("a-sphere");
+        moonNode.setAttribute("radius", "0.045");
+        moonNode.setAttribute("position", "0.29 0.04 0");
+        moonNode.setAttribute("material", "color: #ffffff; emissive: #00e5ff; emissiveIntensity: 1.35");
+
+        moonPivot.appendChild(moonNode);
+
+        holoRig.appendChild(emitter);
+        holoRig.appendChild(planetGroup);
+        holoRig.appendChild(outerOrbit);
+        holoRig.appendChild(moonPivot);
+        group.appendChild(holoRig);
+      } else if (station.kind === "auto") {
+        group.appendChild(createIndustrialRobotArm(-1));
+        group.appendChild(createIndustrialRobotArm(1));
+      } else if (station.kind === "security") {
+        const lightBar = document.createElement("a-box");
+        lightBar.setAttribute("id", "sec-light-bar");
+        lightBar.setAttribute("width", "1.45");
+        lightBar.setAttribute("height", "0.075");
+        lightBar.setAttribute("depth", "0.08");
+        lightBar.setAttribute("position", "0 2.34 -0.14");
+        lightBar.setAttribute("material", "color: #00b7ff; emissive: #009dff; emissiveIntensity: 1.0");
+        lightBar.setAttribute(
+          "animation__cycle",
+          "property: material.color; from: #00b7ff; to: #ff7700; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
+        );
+
+        const orbLeft = document.createElement("a-sphere");
+        orbLeft.setAttribute("id", "sec-light-left");
+        orbLeft.setAttribute("radius", "0.11");
+        orbLeft.setAttribute("position", "-1.3 1.55 0.05");
+        orbLeft.setAttribute("material", "color: #00a8ff; emissive: #0088ff; emissiveIntensity: 0.95");
+        orbLeft.setAttribute(
+          "animation__orbL",
+          "property: material.color; from: #00a8ff; to: #ff5500; dir: alternate; loop: true; dur: 2400; easing: easeInOutSine"
+        );
+
+        const orbRight = document.createElement("a-sphere");
+        orbRight.setAttribute("id", "sec-light-right");
+        orbRight.setAttribute("radius", "0.11");
+        orbRight.setAttribute("position", "1.3 1.55 0.05");
+        orbRight.setAttribute("material", "color: #00a8ff; emissive: #0088ff; emissiveIntensity: 0.95");
+        orbRight.setAttribute(
+          "animation__orbR",
+          "property: material.color; from: #00a8ff; to: #ff8800; dir: alternate; loop: true; dur: 2400; easing: easeInOutSine"
+        );
+
+        const beam = document.createElement("a-plane");
+        beam.setAttribute("id", "sec-light-beam");
+        beam.setAttribute("width", "1.3");
+        beam.setAttribute("height", "0.65");
+        beam.setAttribute("rotation", "-90 0 0");
+        beam.setAttribute("position", "0 0.89 0.15");
+        beam.setAttribute("material", "color: #66d9ff; emissive: #00a8ff; emissiveIntensity: 0.8; opacity: 0.65; transparent: true; side: double");
+        beam.setAttribute(
+          "animation__beamColor",
+          "property: material.color; from: #66d9ff; to: #ff9d3b; dir: alternate; loop: true; dur: 2600; easing: easeInOutSine"
+        );
+
+        group.appendChild(lightBar);
+        group.appendChild(orbLeft);
+        group.appendChild(orbRight);
+        group.appendChild(beam);
+      }
+    }
+
+    STATIONS.forEach(station => {
+      try {
+        const group = document.createElement("a-entity");
+        group.setAttribute("id", "station-" + station.id);
+        group.setAttribute("position", station.pos[0] + " " + station.pos[1] + " " + station.pos[2]);
+        group.setAttribute("rotation", "0 " + station.rotY + " 0");
+
+        buildStationElements(station, group);
+
+        const signPlane = document.createElement("a-plane");
+        signPlane.setAttribute("width", "1.85");
+        signPlane.setAttribute("height", "0.58");
+        signPlane.setAttribute("position", "0 2.66 -0.14");
+        signPlane.setAttribute("material", "side: double; roughness: 0.25");
+        signPlane.addEventListener("loaded", () => {
+          const mesh = signPlane.getObject3D("mesh");
+          if (mesh && mesh.material) {
+            mesh.material.map = createStationSignTexture(station.shortTitle, station.subtitle);
+            mesh.material.needsUpdate = true;
+          }
+        });
+
+        const hitMesh = document.createElement("a-box");
+        hitMesh.setAttribute("class", "vr-target");
+        hitMesh.setAttribute("width", "2.5");
+        hitMesh.setAttribute("height", "2.5");
+        hitMesh.setAttribute("depth", "1.3");
+        hitMesh.setAttribute("position", "0 1.4 -0.1");
+        hitMesh.setAttribute("material", "opacity: 0; transparent: true; depthWrite: false");
+        hitMesh.dataset.stationId = station.id;
+
+        group.appendChild(signPlane);
+        group.appendChild(hitMesh);
+        stationsRoot.appendChild(group);
+      } catch (e) {}
+    });
+
+    AFRAME.registerComponent("gaze-dwell-tracker", {
+      tick: function (time) {
+        const raycasterComp = gazeRay.components.raycaster;
+        const intersected = raycasterComp && raycasterComp.intersectedEls && raycasterComp.intersectedEls[0];
+        const targetStationId = intersected && intersected.dataset ? intersected.dataset.stationId : null;
+
+        if (!targetStationId) {
+          hoveredStationId = null;
+          dwellStart = null;
+          triggeredForCurrentHover = false;
+          setProgressRing(0);
+        } else if (hoveredStationId !== targetStationId) {
+          hoveredStationId = targetStationId;
+          dwellStart = time;
+          triggeredForCurrentHover = false;
+          setProgressRing(0.05);
+        } else if (!triggeredForCurrentHover && dwellStart !== null) {
+          const elapsed = time - dwellStart;
+          setProgressRing(elapsed / DWELL_MS);
+
+          if (elapsed >= DWELL_MS) {
+            triggeredForCurrentHover = true;
+            setProgressRing(1);
+            const stationObj = STATIONS.find(s => s.id === targetStationId);
+            if (stationObj) {
+              selectStation(stationObj);
+            }
+          }
+        }
+
+        if (alertSimActive && alertSimStart !== null) {
+          const simElapsed = performance.now() - alertSimStart;
+          if (simElapsed < 4200) {
+            if (lastAlertPhase !== "danger") {
+              lastAlertPhase = "danger";
+              boardBody.setAttribute("value", "SIMULACIÓN ACTIVA: Luces en alerta por riesgo químico...");
+            }
+            setSecurityLightsState("danger");
+          } else if (simElapsed < ALERT_SIM_DURATION_MS) {
+            if (lastAlertPhase !== "containment") {
+              lastAlertPhase = "containment";
+              boardBody.setAttribute("value", "CONTENCIÓN COMPLETADA: Regresando las luces a su color original.");
+            }
+            setSecurityLightsState("containment");
+          } else {
+            alertSimActive = false;
+            lastAlertPhase = null;
+            setSecurityLightsState("original");
+            boardBody.setAttribute("value", "Simulación finalizada. Las luces regresaron a su color original.");
+          }
+        }
+      }
+    });
+
+    sceneEl.setAttribute("gaze-dwell-tracker", "");
+
+    vrBtn.addEventListener("click", () => {
+      speakText("Laboratorio 2035 en modo realidad virtual. Dirige el puntero negro a una estación.");
+      if (sceneEl.enterVR) {
+        sceneEl.enterVR().catch(() => {});
+      }
+      vrBtn.classList.add("hidden");
+    });
+
+    sceneEl.addEventListener("enter-vr", () => vrBtn.classList.add("hidden"));
+    sceneEl.addEventListener("exit-vr", () => vrBtn.classList.remove("hidden"));
+  </script>
+</body>
+</html>
