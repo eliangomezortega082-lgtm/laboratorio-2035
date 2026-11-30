@@ -17,25 +17,24 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #ffffff;
+      background: #eef6ff;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
-    /* Solo un botón mínimo inicial para desbloquear audio/VR si el visor lo exige */
     #vr-start-btn {
       position: fixed;
       left: 50%;
       bottom: 28px;
       transform: translateX(-50%);
       z-index: 20;
-      background: linear-gradient(135deg, #0077ff, #00d4ff);
+      background: #08121e;
       color: #ffffff;
-      border: 2px solid #9be7ff;
+      border: 2px solid #00b7ff;
       border-radius: 999px;
-      padding: 14px 28px;
+      padding: 14px 30px;
       font-size: 16px;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      box-shadow: 0 10px 30px rgba(0, 140, 255, 0.35);
+      letter-spacing: 0.6px;
+      box-shadow: 0 10px 28px rgba(0, 120, 255, 0.32);
       cursor: pointer;
     }
     #vr-start-btn.hidden {
@@ -48,205 +47,170 @@
 
   <a-scene
     id="scene"
-    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true; toneMapping: ACESFilmic; toneMappingExposure: 1.05"
+    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true; toneMapping: ACESFilmic; toneMappingExposure: 1.06"
     vr-mode-ui="enabled: true"
-    background="color: #f4f8ff"
-    fog="type: linear; color: #eef5ff; near: 14; far: 36"
+    background="color: #eef6ff"
+    fog="type: linear; color: #e8f3ff; near: 18; far: 44"
   >
     <a-assets></a-assets>
 
-    <!-- Iluminación limpia y futurista en tonos azules -->
-    <a-entity light="type: ambient; color: #e8f3ff; intensity: 1.35"></a-entity>
-    <a-entity light="type: directional; color: #ffffff; intensity: 1.4; position: 6 12 8"></a-entity>
-    <a-entity light="type: directional; color: #4db8ff; intensity: 1.1; position: -8 7 -6"></a-entity>
-    <a-entity light="type: point; color: #00a8ff; intensity: 2.2; distance: 18; decay: 1.5; position: 0 4 0"></a-entity>
+    <!-- Iluminación del laboratorio blanco con luces azules -->
+    <a-entity light="type: ambient; color: #eef7ff; intensity: 1.45"></a-entity>
+    <a-entity light="type: directional; color: #ffffff; intensity: 1.5; position: 5 12 7"></a-entity>
+    <a-entity light="type: directional; color: #38b6ff; intensity: 1.15; position: -7 8 -6"></a-entity>
+    <a-entity light="type: point; color: #00a8ff; intensity: 2.6; distance: 20; decay: 1.4; position: 0 4.5 -1"></a-entity>
 
-    <!-- Cielo blanco luminoso -->
-    <a-sky color="#f7fbff"></a-sky>
-
-    <!-- Piso técnico blanco con anillos y guías azules -->
+    <!-- Cielo y piso técnico brillante -->
+    <a-sky color="#f4f9ff"></a-sky>
     <a-circle
       rotation="-90 0 0"
-      radius="22"
-      material="color: #ffffff; roughness: 0.25; metalness: 0.1"
+      radius="26"
+      material="color: #f8fbff; roughness: 0.22; metalness: 0.12"
     ></a-circle>
 
-    <a-ring
-      rotation="-90 0 0"
-      radius-inner="3.6"
-      radius-outer="3.78"
-      position="0 0.015 0"
-      material="color: #009dff; emissive: #009dff; emissiveIntensity: 0.7; side: double"
-    ></a-ring>
+    <!-- Anillos azules en el suelo -->
+    <a-ring rotation="-90 0 0" radius-inner="4.2" radius-outer="4.36" position="0 0.015 -1" material="color: #009dff; emissive: #00b7ff; emissiveIntensity: 0.85; side: double"></a-ring>
+    <a-ring rotation="-90 0 0" radius-inner="8.2" radius-outer="8.36" position="0 0.015 -1" material="color: #4dc3ff; emissive: #00a2ff; emissiveIntensity: 0.6; side: double"></a-ring>
 
-    <a-ring
-      rotation="-90 0 0"
-      radius-inner="7.2"
-      radius-outer="7.36"
-      position="0 0.015 0"
-      material="color: #5cc8ff; emissive: #38b6ff; emissiveIntensity: 0.45; side: double"
-    ></a-ring>
+    <!-- Arquitectura inspirada en el laboratorio blanco con franjas de luz azul -->
+    <a-entity id="lab-architecture" position="0 0 -1">
+      <a-box width="2.4" height="6.5" depth="0.4" position="0 3.25 -9.2" material="color: #e6f1fc; roughness: 0.35; metalness: 0.15"></a-box>
+      <a-box width="0.12" height="6.2" depth="0.46" position="-1.35 3.1 -9.15" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.2"></a-box>
+      <a-box width="0.12" height="6.2" depth="0.46" position="1.35 3.1 -9.15" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.2"></a-box>
 
-    <a-ring
-      rotation="-90 0 0"
-      radius-inner="10.8"
-      radius-outer="10.94"
-      position="0 0.015 0"
-      material="color: #99dcff; emissive: #66c7ff; emissiveIntensity: 0.35; side: double"
-    ></a-ring>
+      <a-box width="0.35" height="6.5" depth="16" position="-9.5 3.25 -1.5" material="color: #e9f3fd; roughness: 0.35; metalness: 0.12"></a-box>
+      <a-box width="0.4" height="0.1" depth="15.5" position="-9.3 0.25 -1.5" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.1"></a-box>
 
-    <!-- Arco superior futurista sobre el laboratorio -->
-    <a-torus
-      radius="7.3"
-      tube="0.06"
-      arc="160"
-      rotation="0 0 10"
-      position="0 0.1 -6.5"
-      material="color: #0088ff; emissive: #00b7ff; emissiveIntensity: 0.85; metalness: 0.6; roughness: 0.2"
-    ></a-torus>
+      <a-box width="0.35" height="6.5" depth="16" position="9.5 3.25 -1.5" material="color: #e9f3fd; roughness: 0.35; metalness: 0.12"></a-box>
+      <a-box width="0.4" height="0.1" depth="15.5" position="9.3 0.25 -1.5" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.1"></a-box>
 
-    <!-- Columna central holográfica -->
-    <a-entity position="0 0 -1.5">
-      <a-cylinder
-        radius="0.65"
-        height="0.22"
-        position="0 0.11 0"
-        material="color: #dbeeff; metalness: 0.7; roughness: 0.2"
-      ></a-cylinder>
-      <a-cylinder
-        radius="0.08"
-        height="3.4"
-        position="0 1.85 0"
-        material="color: #8fe3ff; emissive: #00a2ff; emissiveIntensity: 0.75; opacity: 0.75; transparent: true"
-      ></a-cylinder>
-      <a-octahedron
-        radius="0.34"
-        position="0 2.55 0"
-        animation="property: rotation; to: 0 360 360; loop: true; dur: 9000; easing: linear"
-        material="color: #00c8ff; emissive: #0088ff; emissiveIntensity: 0.9; metalness: 0.4; roughness: 0.15"
-      ></a-octahedron>
+      <a-box width="19.4" height="0.3" depth="18.5" position="0 6.3 -1.5" material="color: #f2f8ff; roughness: 0.3"></a-box>
+      <a-box width="2.2" height="0.08" depth="13" position="0 6.12 -1.5" material="color: #ffffff; emissive: #d9f2ff; emissiveIntensity: 1.1"></a-box>
+      <a-box width="0.1" height="0.08" depth="14" position="-4.2 6.12 -1.5" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.15"></a-box>
+      <a-box width="0.1" height="0.08" depth="14" position="4.2 6.12 -1.5" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.15"></a-box>
     </a-entity>
 
-    <!-- Tablero flotante en 3D (sin panel táctil ni pantalla 2D) -->
-    <a-entity id="vr-info-board" position="0 2.35 -4.2">
-      <a-plane
-        width="4.4"
-        height="1.55"
-        material="color: #ffffff; opacity: 0.92; transparent: true; roughness: 0.2; metalness: 0.05"
-      ></a-plane>
-      <a-plane
-        width="4.46"
-        height="1.61"
-        position="0 0 -0.01"
-        material="color: #009dff; emissive: #00b7ff; emissiveIntensity: 0.65"
-      ></a-plane>
+    <!-- Tablero informativo 3D central -->
+    <a-entity id="vr-info-board" position="0 2.65 -6.8">
+      <a-plane width="5.2" height="1.5" material="color: #ffffff; opacity: 0.94; transparent: true; roughness: 0.2"></a-plane>
+      <a-plane id="board-border" width="5.28" height="1.58" position="0 0 -0.012" material="color: #009dff; emissive: #00b7ff; emissiveIntensity: 0.8"></a-plane>
       <a-text
         id="board-title"
         value="LABORATORIO 2035 — MODO VR"
         align="center"
-        color="#0055aa"
-        width="4.1"
+        color="#004c99"
+        width="4.8"
         position="0 0.44 0.02"
       ></a-text>
       <a-text
         id="board-body"
-        value="Dirige la mirada a una estación durante 1.2s para activarla y escuchar la narración."
+        value="Mira durante 1.2 segundos cualquiera de las 4 mesas alrededor para activar su estación y escuchar la narración."
         align="center"
-        color="#18324a"
-        width="3.9"
-        wrap-count="52"
-        position="0 -0.08 0.02"
+        color="#132b42"
+        width="4.6"
+        wrap-count="58"
+        position="0 -0.1 0.02"
       ></a-text>
     </a-entity>
 
-    <!-- Estaciones científicas 3D con mejores gráficos -->
+    <!-- Contenedor de las 4 estaciones en mesas alrededor -->
     <a-entity id="stations-root"></a-entity>
 
-    <!-- Cámara VR con rayo central de mirada -->
-    <a-entity id="rig" position="0 1.6 2.8">
+    <!-- Cámara VR con puntero negro de alto contraste -->
+    <a-entity id="rig" position="0 1.6 2.6">
       <a-camera id="vr-camera" look-controls="enabled: true" wasd-controls="enabled: false">
-        <!-- Mirilla central con anillo de carga de 1.2s -->
         <a-entity id="gaze-reticle" position="0 0 -1.2">
           <a-ring
             id="reticle-outer"
-            radius-inner="0.026"
-            radius-outer="0.036"
-            material="color: #0077ff; emissive: #00b7ff; emissiveIntensity: 0.9; side: double"
+            radius-inner="0.028"
+            radius-outer="0.04"
+            material="color: #05070a; side: double"
           ></a-ring>
           <a-circle
             id="reticle-dot"
-            radius="0.008"
+            radius="0.01"
             position="0 0 0.002"
-            material="color: #0050b3; emissive: #009dff; emissiveIntensity: 1"
+            material="color: #05070a"
           ></a-circle>
           <a-ring
             id="reticle-progress"
-            radius-inner="0.042"
-            radius-outer="0.054"
+            radius-inner="0.045"
+            radius-outer="0.058"
             theta-start="0"
             theta-length="0.001"
             position="0 0 0.003"
-            material="color: #00e5ff; emissive: #00d4ff; emissiveIntensity: 1.2; side: double"
+            material="color: #009dff; emissive: #00c8ff; emissiveIntensity: 1.25; side: double"
           ></a-ring>
         </a-entity>
 
-        <!-- Raycaster que detecta estaciones en el centro de la mirada -->
         <a-entity
           id="gaze-ray"
-          raycaster="objects: .vr-target; far: 18; interval: 50"
+          raycaster="objects: .vr-target; far: 20; interval: 50"
         ></a-entity>
       </a-camera>
 
-      <!-- Controladores VR (Meta Quest / WebXR) -->
-      <a-entity laser-controls="hand: left" raycaster="objects: .vr-target; far: 18"></a-entity>
-      <a-entity laser-controls="hand: right" raycaster="objects: .vr-target; far: 18"></a-entity>
+      <a-entity laser-controls="hand: left" raycaster="objects: .vr-target; far: 20"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: .vr-target; far: 20"></a-entity>
     </a-entity>
   </a-scene>
 
   <script>
     const STATIONS = [
       {
-        id: "criogenia",
-        label: "CRIOGENIA CUÁNTICA",
-        pos: [-3.4, 0, -2.4],
-        accent: "#009dff",
-        glow: "#00d4ff",
-        narration: "Estación de criogenia cuántica. Cámaras térmicas de precisión estabilizan muestras biológicas a temperaturas ultrabajas mediante campos magnéticos azules."
+        id: "ia-voz-traduccion",
+        kind: "ai",
+        label: "ESTACIÓN DE IA: ASISTENTE DE VOZ Y TRADUCCIÓN NEURAL",
+        pos: [-4.6, 0, -3.2],
+        rotY: 42,
+        narration: "Estación de inteligencia artificial. Asistentes de voz y traducción neuronal simultánea gestionan el emisor, el mensaje, el canal y el receptor sin herramientas tradicionales."
       },
       {
-        id: "biosintesis",
-        label: "BIOSÍNTESIS CELULAR",
-        pos: [0, 0, -4.8],
-        accent: "#0077ff",
-        glow: "#4dd2ff",
-        narration: "Estación de biosíntesis celular. Reactores automatizados ensamblan tejidos y compuestos moleculares en entornos estériles de alta precisión."
+        id: "telepresencia-holografica",
+        kind: "holo",
+        label: "ESTACIÓN DE TELEPRESENCIA: COLABORACIÓN HOLOGRÁFICA",
+        pos: [-2.1, 0, -5.6],
+        rotY: 16,
+        narration: "Estación de telepresencia holográfica. Proyecciones tridimensionales y realidad aumentada conectan equipos científicos en tiempo real a escala global."
       },
       {
-        id: "neuro-optica",
-        label: "NEURO-ÓPTICA 2035",
-        pos: [3.4, 0, -2.4],
-        accent: "#0066e6",
-        glow: "#66e0ff",
-        narration: "Estación de neuro-óptica. Sensores láser mapean respuestas sinápticas y proyecciones espaciales en tiempo real."
+        id: "automatizacion-gemelos",
+        kind: "auto",
+        label: "ESTACIÓN DE AUTOMATIZACIÓN: GEMELOS DIGITALES ROBÓTICOS",
+        pos: [2.1, 0, -5.6],
+        rotY: -16,
+        narration: "Estación de automatización robótica entre máquinas. Brazos robóticos colaborativos y gemelos digitales simulan experimentos y sincronizan procesos antes de ejecutarlos."
+      },
+      {
+        id: "seguridad-biosenaletica",
+        kind: "security",
+        label: "ESTACIÓN DE SEGURIDAD: BIO-SEÑALÉTICA INTELIGENTE",
+        pos: [4.6, 0, -3.2],
+        rotY: -42,
+        narration: "Estación de seguridad inteligente. Iniciando simulación de alerta química y bio-señalética: detectando anomalía, proyectando señalización preventiva y restableciendo contención."
       }
     ];
 
     const DWELL_MS = 1200;
+    const ALERT_SIM_DURATION_MS = 8400;
     const stationsRoot = document.getElementById("stations-root");
     const boardTitle = document.getElementById("board-title");
     const boardBody = document.getElementById("board-body");
+    const boardBorder = document.getElementById("board-border");
     const reticleProgress = document.getElementById("reticle-progress");
     const reticleOuter = document.getElementById("reticle-outer");
+    const reticleDot = document.getElementById("reticle-dot");
     const gazeRay = document.getElementById("gaze-ray");
     const sceneEl = document.getElementById("scene");
     const vrBtn = document.getElementById("vr-start-btn");
 
-    let activeStationId = null;
     let hoveredStationId = null;
     let dwellStart = null;
     let triggeredForCurrentHover = false;
 
-    // Voz de Google (Web Speech API) configurada con tono masculino y ritmo natural
+    let alertSimActive = false;
+    let alertSimStart = null;
+    let lastAlertPhase = null;
+
     function speakGoogleVoice(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
@@ -278,183 +242,203 @@
       const clamped = Math.max(0, Math.min(1, ratio));
       const angle = Math.max(0.001, clamped * 360);
       reticleProgress.setAttribute("theta-length", angle.toFixed(2));
+      const active = clamped > 0;
       reticleOuter.setAttribute("material", {
-        color: clamped > 0 ? "#00e5ff" : "#0077ff",
-        emissive: clamped > 0 ? "#00e5ff" : "#00b7ff",
-        emissiveIntensity: clamped > 0 ? 1.3 : 0.9,
+        color: active ? "#0077ff" : "#05070a",
         side: "double"
+      });
+      reticleDot.setAttribute("material", {
+        color: active ? "#0077ff" : "#05070a"
       });
     }
 
+    function applySecuritySimVisuals(phase, elapsed) {
+      const beaconBar = document.getElementById("sec-beacon-bar");
+      const alertSign = document.getElementById("sec-alert-sign");
+      const floorProj = document.getElementById("sec-floor-proj");
+      const statusTag = document.getElementById("sec-status-tag");
+      const pulse = 0.75 + 0.55 * Math.sin(elapsed * 0.012);
+      const scalePulse = phase === "danger" ? (1.05 + 0.22 * Math.abs(Math.sin(elapsed * 0.01))) : 1.0;
+
+      if (phase === "danger") {
+        if (beaconBar) beaconBar.setAttribute("material", `color: #ff6a00; emissive: #ff5500; emissiveIntensity: ${(1.2 + pulse).toFixed(2)}`);
+        if (alertSign) {
+          alertSign.setAttribute("scale", `${scalePulse.toFixed(2)} ${scalePulse.toFixed(2)} 1`);
+          alertSign.setAttribute("material", `color: #ff7700; emissive: #ff5500; emissiveIntensity: ${(1.3 + pulse * 0.5).toFixed(2)}; side: double`);
+        }
+        if (floorProj) floorProj.setAttribute("material", `color: #ff9d3b; emissive: #ff6600; emissiveIntensity: ${(0.95 + pulse * 0.4).toFixed(2)}; opacity: 0.85; transparent: true`);
+        if (statusTag) {
+          statusTag.setAttribute("value", "SIMULACIÓN: ALERTA QUÍMICA ACTIVA");
+          statusTag.setAttribute("color", "#b84300");
+        }
+        boardBorder.setAttribute("material", "color: #ff7700; emissive: #ff5500; emissiveIntensity: 1.1");
+      } else if (phase === "containment") {
+        if (beaconBar) beaconBar.setAttribute("material", `color: #00d4ff; emissive: #00a8ff; emissiveIntensity: ${(1.0 + pulse * 0.4).toFixed(2)}`);
+        if (alertSign) {
+          alertSign.setAttribute("scale", "1 1 1");
+          alertSign.setAttribute("material", "color: #00b7ff; emissive: #009dff; emissiveIntensity: 1.05; side: double");
+        }
+        if (floorProj) floorProj.setAttribute("material", `color: #5cd6ff; emissive: #00a8ff; emissiveIntensity: ${(0.85 + pulse * 0.3).toFixed(2)}; opacity: 0.8; transparent: true`);
+        if (statusTag) {
+          statusTag.setAttribute("value", "SIMULACIÓN: CONTENCIÓN Y SEÑALÉTICA");
+          statusTag.setAttribute("color", "#0055aa");
+        }
+        boardBorder.setAttribute("material", "color: #00b7ff; emissive: #00d4ff; emissiveIntensity: 0.95");
+      } else {
+        if (beaconBar) beaconBar.setAttribute("material", "color: #00c8ff; emissive: #00b7ff; emissiveIntensity: 1.1");
+        if (alertSign) {
+          alertSign.setAttribute("scale", "1 1 1");
+          alertSign.setAttribute("material", "color: #ff9900; emissive: #ff7700; emissiveIntensity: 1.05; side: double");
+        }
+        if (floorProj) floorProj.setAttribute("material", "color: #66d9ff; emissive: #00a8ff; emissiveIntensity: 0.85; opacity: 0.78; transparent: true");
+        if (statusTag) {
+          statusTag.setAttribute("value", "BIO-SEÑALÉTICA EN ESPERA");
+          statusTag.setAttribute("color", "#004c99");
+        }
+        boardBorder.setAttribute("material", "color: #009dff; emissive: #00b7ff; emissiveIntensity: 0.8");
+      }
+    }
+
+    function startSecurityAlertSimulation() {
+      alertSimActive = true;
+      alertSimStart = performance.now();
+      lastAlertPhase = null;
+      boardTitle.setAttribute("value", "SIMULACIÓN DE ALERTA — BIO-SEÑALÉTICA");
+      boardBody.setAttribute("value", "FASE 1/2: Detección de riesgo químico. Activando señalización visual y rutas de precaución...");
+      applySecuritySimVisuals("danger", 0);
+    }
+
     function selectStation(station) {
-      activeStationId = station.id;
-      boardTitle.setAttribute("value", station.label);
-      boardBody.setAttribute("value", station.narration);
+      if (station.kind !== "security") {
+        alertSimActive = false;
+        lastAlertPhase = null;
+        applySecuritySimVisuals("idle", 0);
+        boardTitle.setAttribute("value", station.label);
+        boardBody.setAttribute("value", station.narration);
+      } else {
+        startSecurityAlertSimulation();
+      }
 
       STATIONS.forEach(s => {
-        const ring = document.getElementById(`base-ring-${s.id}`);
-        const core = document.getElementById(`core-${s.id}`);
-        const isSelected = s.id === station.id;
+        const ring = document.getElementById(`table-ring-${s.id}`);
         if (ring) {
+          const isSelected = s.id === station.id;
           ring.setAttribute("material", {
-            color: isSelected ? "#00e5ff" : s.accent,
-            emissive: isSelected ? "#00e5ff" : s.glow,
-            emissiveIntensity: isSelected ? 1.4 : 0.75,
+            color: isSelected ? "#00e5ff" : "#009dff",
+            emissive: isSelected ? "#00e5ff" : "#00b7ff",
+            emissiveIntensity: isSelected ? 1.45 : 0.8,
             side: "double"
           });
-        }
-        if (core) {
-          core.setAttribute("scale", isSelected ? "1.18 1.18 1.18" : "1 1 1");
         }
       });
 
       speakGoogleVoice(station.narration);
     }
 
-    // Construir cada estación 3D con base, columnas, núcleo, anillo y hitbox interactivo
-    STATIONS.forEach(station => {
-      const group = document.createElement("a-entity");
-      group.setAttribute("id", `station-${station.id}`);
-      group.setAttribute("position", `${station.pos[0]} ${station.pos[1]} ${station.pos[2]}`);
-      group.setAttribute("look-at", "[camera]");
+    function buildStationVisuals(station, group) {
+      const tableTop = document.createElement("a-box");
+      tableTop.setAttribute("width", "2.35");
+      tableTop.setAttribute("height", "0.12");
+      tableTop.setAttribute("depth", "1.35");
+      tableTop.setAttribute("position", "0 0.88 0");
+      tableTop.setAttribute("material", "color: #ffffff; metalness: 0.35; roughness: 0.22");
 
-      // Base metálica blanca con aro azul brillante
-      const base = document.createElement("a-cylinder");
-      base.setAttribute("radius", "1.05");
-      base.setAttribute("height", "0.24");
-      base.setAttribute("position", "0 0.12 0");
-      base.setAttribute("material", "color: #ffffff; metalness: 0.65; roughness: 0.2");
+      const tableTrim = document.createElement("a-box");
+      tableTrim.setAttribute("width", "2.38");
+      tableTrim.setAttribute("height", "0.03");
+      tableTrim.setAttribute("depth", "1.38");
+      tableTrim.setAttribute("position", "0 0.82 0");
+      tableTrim.setAttribute("material", "color: #00a8ff; emissive: #00b7ff; emissiveIntensity: 0.9");
 
-      const baseRing = document.createElement("a-ring");
-      baseRing.setAttribute("id", `base-ring-${station.id}`);
-      baseRing.setAttribute("rotation", "-90 0 0");
-      baseRing.setAttribute("radius-inner", "1.08");
-      baseRing.setAttribute("radius-outer", "1.24");
-      baseRing.setAttribute("position", "0 0.02 0");
-      baseRing.setAttribute("material", `color: ${station.accent}; emissive: ${station.glow}; emissiveIntensity: 0.75; side: double`);
+      const pedestal = document.createElement("a-box");
+      pedestal.setAttribute("width", "1.65");
+      pedestal.setAttribute("height", "0.82");
+      pedestal.setAttribute("depth", "0.85");
+      pedestal.setAttribute("position", "0 0.41 0");
+      pedestal.setAttribute("material", "color: #e3f0fc; metalness: 0.45; roughness: 0.28");
 
-      // Tres pilares estilizados
-      [-0.55, 0.55].forEach(xOff => {
-        const strut = document.createElement("a-cylinder");
-        strut.setAttribute("radius", "0.045");
-        strut.setAttribute("height", "1.65");
-        strut.setAttribute("position", `${xOff} 1.05 -0.15`);
-        strut.setAttribute("material", "color: #d8ecff; metalness: 0.7; roughness: 0.2");
-        group.appendChild(strut);
-      });
+      const floorRing = document.createElement("a-ring");
+      floorRing.setAttribute("id", `table-ring-${station.id}`);
+      floorRing.setAttribute("rotation", "-90 0 0");
+      floorRing.setAttribute("radius-inner", "1.42");
+      floorRing.setAttribute("radius-outer", "1.56");
+      floorRing.setAttribute("position", "0 0.02 0");
+      floorRing.setAttribute("material", "color: #009dff; emissive: #00b7ff; emissiveIntensity: 0.8; side: double");
 
-      // Núcleo central animado + aro orbital
-      const core = document.createElement("a-entity");
-      core.setAttribute("id", `core-${station.id}`);
-      core.setAttribute("position", "0 1.35 0");
+      group.appendChild(tableTop);
+      group.appendChild(tableTrim);
+      group.appendChild(pedestal);
+      group.appendChild(floorRing);
 
-      const innerCrystal = document.createElement("a-dodecahedron");
-      innerCrystal.setAttribute("radius", "0.42");
-      innerCrystal.setAttribute("animation", "property: rotation; to: 360 360 0; loop: true; dur: 8000; easing: linear");
-      innerCrystal.setAttribute("material", `color: ${station.glow}; emissive: ${station.accent}; emissiveIntensity: 0.95; metalness: 0.35; roughness: 0.15`);
+      if (station.kind === "ai") {
+        const emitter = document.createElement("a-sphere");
+        emitter.setAttribute("radius", "0.14");
+        emitter.setAttribute("position", "-0.75 1.08 0.2");
+        emitter.setAttribute("material", "color: #00a8ff; emissive: #00b7ff; emissiveIntensity: 1.0");
 
-      const orbitRing = document.createElement("a-torus");
-      orbitRing.setAttribute("radius", "0.68");
-      orbitRing.setAttribute("tube", "0.025");
-      orbitRing.setAttribute("rotation", "55 20 0");
-      orbitRing.setAttribute("animation", "property: rotation; to: 55 380 360; loop: true; dur: 6500; easing: linear");
-      orbitRing.setAttribute("material", "color: #00b7ff; emissive: #00d4ff; emissiveIntensity: 1.1");
+        const receiver = document.createElement("a-sphere");
+        receiver.setAttribute("radius", "0.14");
+        receiver.setAttribute("position", "0.75 1.08 0.2");
+        receiver.setAttribute("material", "color: #00a8ff; emissive: #00b7ff; emissiveIntensity: 1.0");
 
-      core.appendChild(innerCrystal);
-      core.appendChild(orbitRing);
+        const channelDisc = document.createElement("a-cylinder");
+        channelDisc.setAttribute("radius", "0.34");
+        channelDisc.setAttribute("height", "0.08");
+        channelDisc.setAttribute("position", "0 0.98 0");
+        channelDisc.setAttribute("material", "color: #cde8ff; emissive: #009dff; emissiveIntensity: 0.7");
 
-      // Etiqueta 3D flotante
-      const titleTag = document.createElement("a-text");
-      titleTag.setAttribute("value", station.label);
-      titleTag.setAttribute("align", "center");
-      titleTag.setAttribute("color", "#005bb5");
-      titleTag.setAttribute("width", "3.2");
-      titleTag.setAttribute("position", "0 2.35 0");
+        const crystal = document.createElement("a-octahedron");
+        crystal.setAttribute("radius", "0.34");
+        crystal.setAttribute("scale", "0.75 1.45 0.75");
+        crystal.setAttribute("position", "0 1.68 0");
+        crystal.setAttribute("animation", "property: rotation; to: 0 360 0; loop: true; dur: 7000; easing: linear");
+        crystal.setAttribute("material", "color: #9be7ff; emissive: #00b7ff; emissiveIntensity: 1.15; opacity: 0.92; transparent: true");
 
-      // Área de detección de mirada/rayo
-      const hitMesh = document.createElement("a-cylinder");
-      hitMesh.setAttribute("class", "vr-target");
-      hitMesh.setAttribute("radius", "1.15");
-      hitMesh.setAttribute("height", "2.6");
-      hitMesh.setAttribute("position", "0 1.3 0");
-      hitMesh.setAttribute("material", "opacity: 0; transparent: true; depthWrite: false");
-      hitMesh.dataset.stationId = station.id;
+        const waveRing = document.createElement("a-torus");
+        waveRing.setAttribute("radius", "0.52");
+        waveRing.setAttribute("tube", "0.02");
+        waveRing.setAttribute("position", "0 1.68 0");
+        waveRing.setAttribute("animation", "property: scale; from: 0.7 0.7 0.7; to: 1.25 1.25 1.25; dir: alternate; loop: true; dur: 1800");
+        waveRing.setAttribute("material", "color: #00d4ff; emissive: #00d4ff; emissiveIntensity: 1.1");
 
-      group.appendChild(base);
-      group.appendChild(baseRing);
-      group.appendChild(core);
-      group.appendChild(titleTag);
-      group.appendChild(hitMesh);
-      stationsRoot.appendChild(group);
-    });
+        group.appendChild(emitter);
+        group.appendChild(receiver);
+        group.appendChild(channelDisc);
+        group.appendChild(crystal);
+        group.appendChild(waveRing);
+      } else if (station.kind === "holo") {
+        const holoBase = document.createElement("a-cylinder");
+        holoBase.setAttribute("radius", "0.56");
+        holoBase.setAttribute("height", "0.08");
+        holoBase.setAttribute("position", "0 0.98 0");
+        holoBase.setAttribute("material", "color: #cce7ff; emissive: #0088ff; emissiveIntensity: 0.75");
 
-    // Evaluación de mirada continua (1.2s) sin depender de fuse ni toques táctiles
-    AFRAME.registerComponent("gaze-dwell-tracker", {
-      tick: function (time) {
-        const raycasterComp = gazeRay.components.raycaster;
-        const intersected = raycasterComp && raycasterComp.intersectedEls && raycasterComp.intersectedEls[0];
-        const targetStationId = intersected && intersected.dataset ? intersected.dataset.stationId : null;
+        const globe = document.createElement("a-sphere");
+        globe.setAttribute("radius", "0.42");
+        globe.setAttribute("position", "0 1.68 0");
+        globe.setAttribute("animation", "property: rotation; to: 0 360 0; loop: true; dur: 11000; easing: linear");
+        globe.setAttribute("material", "color: #59c8ff; emissive: #0088ff; emissiveIntensity: 0.85; roughness: 0.25");
 
-        if (!targetStationId) {
-          hoveredStationId = null;
-          dwellStart = null;
-          triggeredForCurrentHover = false;
-          setProgressRing(0);
-          return;
-        }
+        const holoRing = document.createElement("a-torus");
+        holoRing.setAttribute("radius", "0.58");
+        holoRing.setAttribute("tube", "0.018");
+        holoRing.setAttribute("rotation", "70 0 0");
+        holoRing.setAttribute("position", "0 1.68 0");
+        holoRing.setAttribute("material", "color: #00e5ff; emissive: #00e5ff; emissiveIntensity: 1.2");
 
-        if (hoveredStationId !== targetStationId) {
-          hoveredStationId = targetStationId;
-          dwellStart = time;
-          triggeredForCurrentHover = false;
-          setProgressRing(0.05);
-          return;
-        }
+        const leftHud = document.createElement("a-plane");
+        leftHud.setAttribute("width", "0.52");
+        leftHud.setAttribute("height", "0.45");
+        leftHud.setAttribute("position", "-0.72 1.68 0.05");
+        leftHud.setAttribute("rotation", "0 25 0");
+        leftHud.setAttribute("material", "color: #8fe3ff; emissive: #009dff; emissiveIntensity: 0.65; opacity: 0.75; transparent: true; side: double");
 
-        if (triggeredForCurrentHover || dwellStart === null) {
-          return;
-        }
+        const rightHud = document.createElement("a-plane");
+        rightHud.setAttribute("width", "0.52");
+        rightHud.setAttribute("height", "0.45");
+        rightHud.setAttribute("position", "0.72 1.68 0.05");
+        rightHud.setAttribute("rotation", "0 -25 0");
+        rightHud.setAttribute("material", "color: #8fe3ff; emissive: #009dff; emissiveIntensity: 0.65; opacity: 0.75; transparent: true; side: double");
 
-        const elapsed = time - dwellStart;
-        const progress = elapsed / DWELL_MS;
-        setProgressRing(progress);
-
-        if (elapsed >= DWELL_MS) {
-          triggeredForCurrentHover = true;
-          setProgressRing(1);
-          const stationObj = STATIONS.find(s => s.id === targetStationId);
-          if (stationObj) {
-            selectStation(stationObj);
-          }
-        }
-      }
-    });
-
-    sceneEl.setAttribute("gaze-dwell-tracker", "");
-
-    // Botón para entrar directo a VR y desbloquear síntesis de voz en el visor
-    vrBtn.addEventListener("click", () => {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.getVoices();
-        const welcome = new SpeechSynthesisUtterance("Modo realidad virtual activado. Dirige la mirada hacia una estación.");
-        welcome.lang = "es-MX";
-        welcome.pitch = 0.94;
-        welcome.rate = 1.0;
-        window.speechSynthesis.speak(welcome);
-      }
-      if (sceneEl.enterVR) {
-        sceneEl.enterVR().catch(() => {});
-      }
-      vrBtn.classList.add("hidden");
-    });
-
-    sceneEl.addEventListener("enter-vr", () => {
-      vrBtn.classList.add("hidden");
-    });
-
-    sceneEl.addEventListener("exit-vr", () => {
-      vrBtn.classList.remove("hidden");
-    });
-  </script>
-</body>
-</html>
+        group.appendChild(holoBase);
+        group.appendChild(globe);
