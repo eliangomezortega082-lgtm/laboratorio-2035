@@ -487,79 +487,107 @@
 
     function createArticulatedRobotArm(sideSign) {
       const armRoot = document.createElement("a-entity");
-      armRoot.setAttribute("position", `${sideSign * 0.68} 0.87 0.22`);
+      armRoot.setAttribute("position", `${sideSign * 0.72} 0.87 0.24`);
       armRoot.setAttribute(
         "animation__baseSwing",
-        `property: rotation; from: ${sideSign * -14} ${sideSign * 18} ${sideSign * 12}; to: ${sideSign * 16} ${sideSign * -18} ${sideSign * -14}; dir: alternate; loop: true; dur: 2300; easing: easeInOutSine`
+        `property: rotation; from: ${sideSign * -28} ${sideSign * 32} ${sideSign * 24}; to: ${sideSign * 30} ${sideSign * -32} ${sideSign * -26}; dir: alternate; loop: true; dur: 1550; easing: easeInOutSine`
+      );
+      armRoot.setAttribute(
+        "animation__lift",
+        "property: position; from: " + `${sideSign * 0.72} 0.85 0.22` + "; to: " + `${sideSign * 0.72} 0.94 0.3` + "; dir: alternate; loop: true; dur: 1550; easing: easeInOutSine"
       );
 
-      // Base giratoria
       const baseTurret = document.createElement("a-cylinder");
-      baseTurret.setAttribute("radius", "0.09");
-      baseTurret.setAttribute("height", "0.08");
-      baseTurret.setAttribute("position", "0 0.04 0");
-      baseTurret.setAttribute("material", "color: #0b2540; metalness: 0.5; roughness: 0.25");
+      baseTurret.setAttribute("radius", "0.1");
+      baseTurret.setAttribute("height", "0.09");
+      baseTurret.setAttribute("position", "0 0.045 0");
+      baseTurret.setAttribute("material", "color: #0b2540; metalness: 0.55; roughness: 0.25");
 
-      // Brazo inferior
+      const shoulderGroup = document.createElement("a-entity");
+      shoulderGroup.setAttribute("position", "0 0.09 0");
+      shoulderGroup.setAttribute(
+        "animation__shoulderReach",
+        `property: rotation; from: ${sideSign * -20} 0 ${sideSign * 18}; to: ${sideSign * 26} 0 ${sideSign * -22}; dir: alternate; loop: true; dur: 1300; easing: easeInOutSine`
+      );
+
       const lowerArm = document.createElement("a-box");
-      lowerArm.setAttribute("width", "0.075");
-      lowerArm.setAttribute("height", "0.28");
-      lowerArm.setAttribute("depth", "0.075");
-      lowerArm.setAttribute("position", "0 0.2 0");
-      lowerArm.setAttribute("material", "color: #ffffff; metalness: 0.35; roughness: 0.25");
+      lowerArm.setAttribute("width", "0.085");
+      lowerArm.setAttribute("height", "0.31");
+      lowerArm.setAttribute("depth", "0.085");
+      lowerArm.setAttribute("position", "0 0.155 0");
+      lowerArm.setAttribute("material", "color: #ffffff; metalness: 0.35; roughness: 0.22");
 
-      // Articulación del codo + antebrazo y mano/pinza
       const elbowGroup = document.createElement("a-entity");
-      elbowGroup.setAttribute("position", "0 0.34 0");
+      elbowGroup.setAttribute("position", "0 0.31 0");
       elbowGroup.setAttribute(
         "animation__elbowFlex",
-        `property: rotation; from: ${sideSign * 18} 0 ${sideSign * -22}; to: ${sideSign * -26} 0 ${sideSign * 26}; dir: alternate; loop: true; dur: 1750; easing: easeInOutSine`
+        `property: rotation; from: ${sideSign * 34} ${sideSign * -18} ${sideSign * -36}; to: ${sideSign * -38} ${sideSign * 18} ${sideSign * 38}; dir: alternate; loop: true; dur: 1150; easing: easeInOutSine`
       );
 
       const elbowJoint = document.createElement("a-sphere");
-      elbowJoint.setAttribute("radius", "0.055");
-      elbowJoint.setAttribute("material", "color: #00a8ff; emissive: #0088ff; emissiveIntensity: 0.95");
+      elbowJoint.setAttribute("radius", "0.062");
+      elbowJoint.setAttribute("material", "color: #00b7ff; emissive: #0088ff; emissiveIntensity: 1.05");
 
       const foreArm = document.createElement("a-box");
-      foreArm.setAttribute("width", "0.065");
-      foreArm.setAttribute("height", "0.22");
-      foreArm.setAttribute("depth", "0.065");
-      foreArm.setAttribute("position", "0 0.13 0.03");
-      foreArm.setAttribute("rotation", "18 0 0");
-      foreArm.setAttribute("material", "color: #e6f2ff; metalness: 0.4; roughness: 0.25");
+      foreArm.setAttribute("width", "0.072");
+      foreArm.setAttribute("height", "0.24");
+      foreArm.setAttribute("depth", "0.072");
+      foreArm.setAttribute("position", "0 0.13 0.04");
+      foreArm.setAttribute("rotation", "22 0 0");
+      foreArm.setAttribute("material", "color: #dceeff; metalness: 0.45; roughness: 0.22");
+
+      const wristGroup = document.createElement("a-entity");
+      wristGroup.setAttribute("position", "0 0.25 0.08");
+      wristGroup.setAttribute(
+        "animation__wristTwist",
+        `property: rotation; from: -25 ${sideSign * -35} 0; to: 25 ${sideSign * 35} 0; dir: alternate; loop: true; dur: 950; easing: easeInOutSine`
+      );
 
       const palm = document.createElement("a-box");
-      palm.setAttribute("width", "0.13");
-      palm.setAttribute("height", "0.05");
-      palm.setAttribute("depth", "0.1");
-      palm.setAttribute("position", "0 0.25 0.07");
-      palm.setAttribute("material", "color: #091e36; metalness: 0.5; roughness: 0.25");
+      palm.setAttribute("width", "0.145");
+      palm.setAttribute("height", "0.055");
+      palm.setAttribute("depth", "0.11");
+      palm.setAttribute("material", "color: #091e36; metalness: 0.55; roughness: 0.25");
 
       const fingerLeft = document.createElement("a-box");
-      fingerLeft.setAttribute("width", "0.025");
-      fingerLeft.setAttribute("height", "0.08");
-      fingerLeft.setAttribute("depth", "0.03");
-      fingerLeft.setAttribute("position", "-0.04 0.3 0.08");
-      fingerLeft.setAttribute("rotation", "0 0 -10");
-      fingerLeft.setAttribute("material", "color: #00b7ff; emissive: #009dff; emissiveIntensity: 1.0");
+      fingerLeft.setAttribute("width", "0.028");
+      fingerLeft.setAttribute("height", "0.095");
+      fingerLeft.setAttribute("depth", "0.035");
+      fingerLeft.setAttribute("position", "-0.045 0.06 0.01");
+      fingerLeft.setAttribute("rotation", "0 0 -14");
+      fingerLeft.setAttribute("animation__pinchL", "property: rotation; from: 0 0 -6; to: 0 0 -24; dir: alternate; loop: true; dur: 900; easing: easeInOutSine");
+      fingerLeft.setAttribute("material", "color: #00c8ff; emissive: #009dff; emissiveIntensity: 1.1");
+
+      const fingerMid = document.createElement("a-box");
+      fingerMid.setAttribute("width", "0.026");
+      fingerMid.setAttribute("height", "0.085");
+      fingerMid.setAttribute("depth", "0.032");
+      fingerMid.setAttribute("position", "0 0.06 0.01");
+      fingerMid.setAttribute("material", "color: #ffffff; metalness: 0.4; roughness: 0.25");
 
       const fingerRight = document.createElement("a-box");
-      fingerRight.setAttribute("width", "0.025");
-      fingerRight.setAttribute("height", "0.08");
-      fingerRight.setAttribute("depth", "0.03");
-      fingerRight.setAttribute("position", "0.04 0.3 0.08");
-      fingerRight.setAttribute("rotation", "0 0 10");
-      fingerRight.setAttribute("material", "color: #00b7ff; emissive: #009dff; emissiveIntensity: 1.0");
+      fingerRight.setAttribute("width", "0.028");
+      fingerRight.setAttribute("height", "0.095");
+      fingerRight.setAttribute("depth", "0.035");
+      fingerRight.setAttribute("position", "0.045 0.06 0.01");
+      fingerRight.setAttribute("rotation", "0 0 14");
+      fingerRight.setAttribute("animation__pinchR", "property: rotation; from: 0 0 6; to: 0 0 24; dir: alternate; loop: true; dur: 900; easing: easeInOutSine");
+      fingerRight.setAttribute("material", "color: #00c8ff; emissive: #009dff; emissiveIntensity: 1.1");
+
+      wristGroup.appendChild(palm);
+      wristGroup.appendChild(fingerLeft);
+      wristGroup.appendChild(fingerMid);
+      wristGroup.appendChild(fingerRight);
 
       elbowGroup.appendChild(elbowJoint);
       elbowGroup.appendChild(foreArm);
-      elbowGroup.appendChild(palm);
-      elbowGroup.appendChild(fingerLeft);
-      elbowGroup.appendChild(fingerRight);
+      elbowGroup.appendChild(wristGroup);
+
+      shoulderGroup.appendChild(lowerArm);
+      shoulderGroup.appendChild(elbowGroup);
 
       armRoot.appendChild(baseTurret);
-      armRoot.appendChild(lowerArm);
-      armRoot.appendChild(elbowGroup);
+      armRoot.appendChild(shoulderGroup);
 
       return armRoot;
     }
@@ -601,66 +629,140 @@
 
       buildLargeAnimatedScreen(station, group);
 
-      // 1) Estación 1 (IA): núcleo neuronal giratorio con anillos orbitales y nodos
+      // 1) Estación 1 (IA): módulo de voz neural con ecualizador de ondas, anillos y núcleo brillante
       if (station.kind === "ai") {
         const aiRig = document.createElement("a-entity");
         aiRig.setAttribute("position", "1.36 1.52 0.06");
+        aiRig.setAttribute(
+          "animation__hoverAi",
+          "property: position; from: 1.36 1.48 0.06; to: 1.36 1.56 0.08; dir: alternate; loop: true; dur: 2200; easing: easeInOutSine"
+        );
 
-        const core = document.createElement("a-icosahedron");
-        core.setAttribute("radius", "0.17");
-        core.setAttribute("animation", "property: rotation; to: 360 360 0; loop: true; dur: 5200; easing: linear");
-        core.setAttribute("material", "color: #8ae4ff; emissive: #00b7ff; emissiveIntensity: 1.2");
+        // Pedestal emisor de voz
+        const dock = document.createElement("a-cylinder");
+        dock.setAttribute("radius", "0.17");
+        dock.setAttribute("height", "0.05");
+        dock.setAttribute("position", "0 -0.34 0");
+        dock.setAttribute("material", "color: #081e36; metalness: 0.5; roughness: 0.25");
+
+        // Núcleo neural central con aro de traducción
+        const core = document.createElement("a-octahedron");
+        core.setAttribute("radius", "0.13");
+        core.setAttribute("position", "0 0.02 0");
+        core.setAttribute("animation", "property: rotation; to: 0 360 360; loop: true; dur: 4600; easing: linear");
+        core.setAttribute("material", "color: #b8f1ff; emissive: #00c8ff; emissiveIntensity: 1.35");
 
         const ringA = document.createElement("a-torus");
-        ringA.setAttribute("radius", "0.28");
-        ringA.setAttribute("radius-tubular", "0.018");
-        ringA.setAttribute("rotation", "45 20 0");
-        ringA.setAttribute("animation", "property: rotation; to: 405 380 360; loop: true; dur: 6400; easing: linear");
-        ringA.setAttribute("material", "color: #00c8ff; emissive: #009dff; emissiveIntensity: 1.05");
+        ringA.setAttribute("radius", "0.26");
+        ringA.setAttribute("radius-tubular", "0.015");
+        ringA.setAttribute("position", "0 0.02 0");
+        ringA.setAttribute("rotation", "25 0 0");
+        ringA.setAttribute("animation", "property: rotation; to: 385 360 180; loop: true; dur: 5400; easing: linear");
+        ringA.setAttribute("material", "color: #38c6ff; emissive: #009dff; emissiveIntensity: 1.15");
 
         const ringB = document.createElement("a-torus");
-        ringB.setAttribute("radius", "0.23");
-        ringB.setAttribute("radius-tubular", "0.015");
-        ringB.setAttribute("rotation", "-35 60 0");
-        ringB.setAttribute("animation", "property: rotation; to: -395 420 -360; loop: true; dur: 4800; easing: linear");
-        ringB.setAttribute("material", "color: #66d9ff; emissive: #00b7ff; emissiveIntensity: 1.0");
+        ringB.setAttribute("radius", "0.21");
+        ringB.setAttribute("radius-tubular", "0.013");
+        ringB.setAttribute("position", "0 0.02 0");
+        ringB.setAttribute("rotation", "-40 30 0");
+        ringB.setAttribute("animation", "property: rotation; to: -400 390 -360; loop: true; dur: 4200; easing: linear");
+        ringB.setAttribute("material", "color: #8ae4ff; emissive: #00b7ff; emissiveIntensity: 1.1");
 
+        // Barras de ecualizador de voz alrededor de la base
+        const barOffsets = [-0.14, -0.07, 0, 0.07, 0.14];
+        const barDurs = [820, 640, 520, 710, 880];
+        barOffsets.forEach((xOff, idx) => {
+          const eqBar = document.createElement("a-box");
+          eqBar.setAttribute("width", "0.032");
+          eqBar.setAttribute("height", "0.14");
+          eqBar.setAttribute("depth", "0.032");
+          eqBar.setAttribute("position", `${xOff} -0.22 0.04`);
+          eqBar.setAttribute("material", "color: #00d4ff; emissive: #00a8ff; emissiveIntensity: 1.15");
+          eqBar.setAttribute(
+            "animation__wave",
+            `property: scale; from: 1 0.45 1; to: 1 1.65 1; dir: alternate; loop: true; dur: ${barDurs[idx]}; easing: easeInOutSine`
+          );
+          aiRig.appendChild(eqBar);
+        });
+
+        aiRig.appendChild(dock);
         aiRig.appendChild(core);
         aiRig.appendChild(ringA);
         aiRig.appendChild(ringB);
         group.appendChild(aiRig);
       }
-      // 2) Estación 2 (Telepresencia): proyector holográfico con esfera central y aros de proyección
+      // 2) Estación 2 (Telepresencia): planeta holográfico moviéndose activamente
       else if (station.kind === "holo") {
         const holoRig = document.createElement("a-entity");
-        holoRig.setAttribute("position", "1.36 1.52 0.06");
+        holoRig.setAttribute("position", "1.36 1.54 0.08");
+        holoRig.setAttribute(
+          "animation__bob",
+          "property: position; from: 1.36 1.46 0.08; to: 1.36 1.62 0.14; dir: alternate; loop: true; dur: 2100; easing: easeInOutSine"
+        );
 
         const emitter = document.createElement("a-cylinder");
         emitter.setAttribute("radius", "0.18");
         emitter.setAttribute("height", "0.06");
-        emitter.setAttribute("position", "0 -0.28 0");
+        emitter.setAttribute("position", "0 -0.32 0");
         emitter.setAttribute("material", "color: #0b2540; metalness: 0.5; roughness: 0.25");
 
+        const planetGroup = document.createElement("a-entity");
+        planetGroup.setAttribute("rotation", "18 0 -14");
+        planetGroup.setAttribute(
+          "animation__spin",
+          "property: rotation; to: 18 720 -14; loop: true; dur: 4200; easing: linear"
+        );
+
         const globe = document.createElement("a-sphere");
-        globe.setAttribute("radius", "0.16");
-        globe.setAttribute("segments-width", "18");
-        globe.setAttribute("segments-height", "14");
-        globe.setAttribute("animation", "property: rotation; to: 0 360 0; loop: true; dur: 5800; easing: linear");
-        globe.setAttribute("material", "color: #7be0ff; emissive: #009dff; emissiveIntensity: 1.1; wireframe: true");
+        globe.setAttribute("radius", "0.17");
+        globe.setAttribute("segments-width", "20");
+        globe.setAttribute("segments-height", "16");
+        globe.setAttribute("material", "color: #66dcff; emissive: #009dff; emissiveIntensity: 1.15; wireframe: true");
+
+        const innerCore = document.createElement("a-sphere");
+        innerCore.setAttribute("radius", "0.11");
+        innerCore.setAttribute("material", "color: #b8f0ff; emissive: #00c8ff; emissiveIntensity: 1.0; opacity: 0.85; transparent: true");
+
+        const equatorRing = document.createElement("a-torus");
+        equatorRing.setAttribute("radius", "0.25");
+        equatorRing.setAttribute("radius-tubular", "0.015");
+        equatorRing.setAttribute("rotation", "82 0 0");
+        equatorRing.setAttribute("material", "color: #38c6ff; emissive: #0088ff; emissiveIntensity: 1.1");
+
+        planetGroup.appendChild(globe);
+        planetGroup.appendChild(innerCore);
+        planetGroup.appendChild(equatorRing);
 
         const outerOrbit = document.createElement("a-torus");
-        outerOrbit.setAttribute("radius", "0.27");
-        outerOrbit.setAttribute("radius-tubular", "0.016");
-        outerOrbit.setAttribute("rotation", "70 0 0");
-        outerOrbit.setAttribute("animation", "property: rotation; to: 70 360 360; loop: true; dur: 7000; easing: linear");
-        outerOrbit.setAttribute("material", "color: #38c6ff; emissive: #0088ff; emissiveIntensity: 1.05");
+        outerOrbit.setAttribute("radius", "0.31");
+        outerOrbit.setAttribute("radius-tubular", "0.014");
+        outerOrbit.setAttribute("rotation", "55 25 0");
+        outerOrbit.setAttribute(
+          "animation__orbit",
+          "property: rotation; to: 415 385 360; loop: true; dur: 3800; easing: linear"
+        );
+        outerOrbit.setAttribute("material", "color: #8ae4ff; emissive: #00b7ff; emissiveIntensity: 1.1");
+
+        const moonPivot = document.createElement("a-entity");
+        moonPivot.setAttribute(
+          "animation__moonRev",
+          "property: rotation; to: 0 360 180; loop: true; dur: 2600; easing: linear"
+        );
+
+        const moonNode = document.createElement("a-sphere");
+        moonNode.setAttribute("radius", "0.045");
+        moonNode.setAttribute("position", "0.29 0.04 0");
+        moonNode.setAttribute("material", "color: #ffffff; emissive: #00e5ff; emissiveIntensity: 1.35");
+
+        moonPivot.appendChild(moonNode);
 
         holoRig.appendChild(emitter);
-        holoRig.appendChild(globe);
+        holoRig.appendChild(planetGroup);
         holoRig.appendChild(outerOrbit);
+        holoRig.appendChild(moonPivot);
         group.appendChild(holoRig);
       }
-      // 3) Estación 3 (Automatización): dos brazos robóticos articulados con manos/pinzas móviles
+      // 3) Estación 3 (Automatización): brazos robóticos articulados con mayor movimiento
       else if (station.kind === "auto") {
         group.appendChild(createArticulatedRobotArm(-1));
         group.appendChild(createArticulatedRobotArm(1));
