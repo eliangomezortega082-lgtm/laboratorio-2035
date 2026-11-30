@@ -144,10 +144,11 @@
     <div id="hud-text">Fija la mirada (1.2s) en cualquier estación o botón dentro de la escena para abrir su ficha.</div>
     <div id="hud-meta">
       <div><strong>Protocolo:</strong> <span id="meta-role">Inspección de sector</span></div>
-      <div><strong>Mira:</strong> <span id="meta-mode">Esperando fijación</span></div>
+      <div><strong>Voz / Mira:</strong> <span id="meta-mode">Listo</span></div>
     </div>
     <div id="hud-actions">
       <button id="btn-replay" class="hud-btn" type="button">Repetir voz</button>
+      <button id="btn-switch-voice" class="hud-btn" type="button">Cambiar voz</button>
       <button id="btn-stop-voice" class="hud-btn" type="button">Silenciar</button>
       <button id="btn-next-station" class="hud-btn active" type="button">Siguiente estación</button>
     </div>
@@ -351,7 +352,7 @@
       <a-text value="SENSORES Y ALERTA" align="center" color="#fcd34d" width="4.5" position="0 3.25 0"></a-text>
     </a-entity>
 
-    <!-- Cámara con seguimiento de cabeza y cursor VR por mirada fija (fuse) -->
+    <!-- Cámara con seguimiento de cabeza y cursor VR por mirada fija -->
     <a-entity id="rig" position="0 1.6 0">
       <a-camera
         id="vr-camera"
@@ -360,11 +361,10 @@
       >
         <a-cursor
           id="gaze-cursor"
-          fuse="true"
-          fuse-timeout="1200"
-          raycaster="objects: .gaze-target"
+          fuse="false"
+          raycaster="objects: .gaze-target; far: 25; interval: 80"
           position="0 0 -1.2"
-          geometry="primitive: ring; radiusInner: 0.02; radiusOuter: 0.038"
+          geometry="primitive: ring; radiusInner: 0.022; radiusOuter: 0.04"
           material="color: #f87171; shader: flat"
         ></a-cursor>
       </a-camera>
@@ -395,6 +395,8 @@
       }
     })();
 
+    const GAZE_DURATION_MS = 1200;
+
     const overlay = document.getElementById('vr-start-overlay');
     const btnEnterVr = document.getElementById('btn-enter-vr');
     const sceneEl = document.getElementById('lab-scene');
@@ -409,54 +411,79 @@
     const vrBtnNext = document.getElementById('vr-btn-next');
     const vrBtnSpeak = document.getElementById('vr-btn-speak');
     const btnReplay = document.getElementById('btn-replay');
+    const btnSwitchVoice = document.getElementById('btn-switch-voice');
     const btnStopVoice = document.getElementById('btn-stop-voice');
     const btnNextStation = document.getElementById('btn-next-station');
 
     const stations = Array.from(document.querySelectorAll('.lab-station'));
     let currentIndex = 0;
     let lastSpeech = '';
+    let activeGazeTimer = null;
+    let activeGazeTarget = null;
+    let spanishVoicesCache = [];
+    let selectedVoiceIndex = 0;
 
-    function pickMaleSpanishVoice(voices) {
-      const spanishVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
-      if (!spanishVoices.length) return null;
-
-      const maleKeywords = ['jorge', 'raul', 'raúl', 'diego', 'pablo', 'carlos', 'alvaro', 'álvaro', 'enrique', 'male', 'hombre', 'mateo', 'sebastian', 'sebastián'];
-      const femaleKeywords = ['paulina', 'sofia', 'sofía', 'camila', 'elena', 'lucia', 'lucía', 'maria', 'maría', 'female', 'mujer', 'monica', 'mónica', 'ximena'];
-
-      const scored = spanishVoices.map((v) => {
-        const nameLower = (v.name || '').toLowerCase();
-        const langLower = (v.lang || '').toLowerCase();
-        let score = 0;
-        if (langLower.includes('es-mx')) score += 4;
-        if (maleKeywords.some((k) => nameLower.includes(k))) score += 10;
-        if (femaleKeywords.some((k) => nameLower.includes(k))) score -= 10;
-        return { voice: v, score };
+    function refreshSpanishVoices() {
+      if (!('speechSynthesis' in window)) return [];
+      const all = window.speechSynthesis.getVoices();
+      const filtered = all.filter((v) => {
+        const lang = (v.lang || '').toLowerCase().replace('_', '-');
+        const name = (v.name || '').toLowerCase();
+        return (lang.startsWith('es') || name.includes('español') || name.includes('spanish'))
+          && !name.includes('espeak');
       });
 
-      scored.sort((a, b) => b.score - a.score);
-      return scored[0] ? scored[0].voice : spanishVoices[0];
+      const maleHints = [
+        'jorge', 'raul', 'raúl', 'diego', 'pablo', 'carlos', 'alvaro', 'álvaro',
+        'enrique', 'alonso', 'miguel', 'pedro', 'tomas', 'tomás', 'bruno',
+        'alejandro', 'male', 'hombre', 'mateo', 'sebastian', 'sebastián',
+        'es-us', 'es_us', 'es-es', 'es_es', 'es-ar', 'es_ar'
+      ];
+      const femaleHints = [
+        'paulina', 'sofia', 'sofía', 'camila', 'elena', 'lucia', 'lucía',
+        'maria', 'maría', 'female', 'mujer', 'monica', 'mónica', 'ximena',
+        'dalia', 'paloma', 'lupe', 'penelope', 'penélope', 'mia', 'sabina'
+      ];
+
+      filtered.sort((a, b) => {
+        const aKey = `${a.name} ${a.lang}`.toLowerCase();
+        const bKey = `${b.name} ${b.lang}`.toLowerCase();
+        let scoreA = 0;
+        let scoreB = 0;
+        if (maleHints.some((h) => aKey.includes(h))) scoreA += 10;
+        if (maleHints.some((h) => bKey.includes(h))) scoreB += 10;
+        if (femaleHints.some((h) => aKey.includes(h))) scoreA -= 12;
+        if (femaleHints.some((h) => bKey.includes(h))) scoreB -= 12;
+        if (!a.localService) scoreA += 2;
+        if (!b.localService) scoreB += 2;
+        return scoreB - scoreA;
+      });
+
+      spanishVoicesCache = filtered;
+      return filtered;
     }
 
     function speakSpanish(text) {
       if (!('speechSynthesis' in window) || !text) return;
       lastSpeech = text;
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'es-MX';
-      utterance.rate = 0.96;
-      utterance.pitch = 0.85;
+      const voices = spanishVoicesCache.length ? spanishVoicesCache : refreshSpanishVoices();
+      const chosen = voices[selectedVoiceIndex % Math.max(voices.length, 1)] || null;
 
-      const voices = window.speechSynthesis.getVoices();
-      const maleVoice = pickMaleSpanishVoice(voices);
-      if (maleVoice) utterance.voice = maleVoice;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = chosen && chosen.lang ? chosen.lang : 'es-US';
+      utterance.rate = 1.0;
+      utterance.pitch = 0.94;
+      if (chosen) {
+        utterance.voice = chosen;
+        metaMode.textContent = `Voz: ${chosen.name.slice(0, 22)}`;
+      }
       window.speechSynthesis.speak(utterance);
     }
 
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => {
-        window.speechSynthesis.getVoices();
-      };
+      refreshSpanishVoices();
+      window.speechSynthesis.onvoiceschanged = refreshSpanishVoices;
     }
 
     function highlightStation(stationEl) {
@@ -475,7 +502,6 @@
       hudBadge.textContent = `Estación ${idx + 1} de ${stations.length}`;
       hudText.textContent = speech;
       metaRole.textContent = role;
-      metaMode.textContent = 'Ficha abierta';
 
       vrPanelTitle.setAttribute('value', title.toUpperCase());
       vrPanelBody.setAttribute('value', `${role}\n${speech.slice(0, 76)}...`);
@@ -491,42 +517,61 @@
       activateStation(stations[nextIdx], true);
     }
 
+    function clearGazeTimer() {
+      if (activeGazeTimer) {
+        clearTimeout(activeGazeTimer);
+        activeGazeTimer = null;
+      }
+      activeGazeTarget = null;
+      gazeCursor.setAttribute('material', 'color: #f87171; shader: flat');
+      gazeCursor.setAttribute('scale', '1 1 1');
+    }
+
     function bindGazeAndClick(el, onTrigger, labelForStatus) {
-      let fusedTriggered = false;
-
-      el.addEventListener('mouseenter', () => {
-        fusedTriggered = false;
-        metaMode.textContent = `Mirando: ${labelForStatus} (1.2s)`;
-        gazeCursor.setAttribute('material', 'color: #facc15; shader: flat');
-        gazeCursor.setAttribute('scale', '1.25 1.25 1.25');
-      });
-
-      el.addEventListener('fusing', () => {
-        metaMode.textContent = `Fijando mira en ${labelForStatus}...`;
+      const startGaze = () => {
+        if (activeGazeTarget === el && activeGazeTimer) return;
+        clearGazeTimer();
+        activeGazeTarget = el;
+        metaMode.textContent = `Fijando: ${labelForStatus} (1.2s)`;
         vrPanelBody.setAttribute('value', `Mantén la mirada en:\n${labelForStatus}`);
-      });
+        gazeCursor.setAttribute('material', 'color: #facc15; shader: flat');
+        gazeCursor.setAttribute('scale', '1.55 1.55 1.55');
 
-      el.addEventListener('mouseleave', () => {
-        metaMode.textContent = 'Esperando fijación';
-        gazeCursor.setAttribute('material', 'color: #f87171; shader: flat');
-        gazeCursor.setAttribute('scale', '1 1 1');
-      });
+        activeGazeTimer = setTimeout(() => {
+          if (activeGazeTarget !== el) return;
+          activeGazeTimer = null;
+          activeGazeTarget = null;
+          gazeCursor.setAttribute('material', 'color: #4ade80; shader: flat');
+          gazeCursor.setAttribute('scale', '1.75 1.75 1.75');
+          onTrigger();
+          setTimeout(() => {
+            if (!activeGazeTarget) {
+              gazeCursor.setAttribute('material', 'color: #f87171; shader: flat');
+              gazeCursor.setAttribute('scale', '1 1 1');
+            }
+          }, 300);
+        }, GAZE_DURATION_MS);
+      };
 
+      const stopGaze = () => {
+        if (activeGazeTarget === el) {
+          clearGazeTimer();
+          metaMode.textContent = 'Esperando fijación';
+        }
+      };
+
+      el.addEventListener('mouseenter', startGaze);
+      el.addEventListener('mouseleave', stopGaze);
       el.addEventListener('click', () => {
-        fusedTriggered = true;
+        clearGazeTimer();
         gazeCursor.setAttribute('material', 'color: #4ade80; shader: flat');
         setTimeout(() => {
-          gazeCursor.setAttribute('material', 'color: #f87171; shader: flat');
-          gazeCursor.setAttribute('scale', '1 1 1');
-        }, 350);
+          if (!activeGazeTarget) {
+            gazeCursor.setAttribute('material', 'color: #f87171; shader: flat');
+            gazeCursor.setAttribute('scale', '1 1 1');
+          }
+        }, 300);
         onTrigger();
-      });
-
-      el.addEventListener('stateadded', (evt) => {
-        if (evt.detail && evt.detail.state === 'fused' && !fusedTriggered) {
-          fusedTriggered = true;
-          onTrigger();
-        }
       });
     }
 
@@ -542,6 +587,14 @@
 
     btnReplay.addEventListener('click', () => {
       if (lastSpeech) speakSpanish(lastSpeech);
+    });
+
+    btnSwitchVoice.addEventListener('click', () => {
+      const voices = refreshSpanishVoices();
+      if (voices.length > 0) {
+        selectedVoiceIndex = (selectedVoiceIndex + 1) % voices.length;
+      }
+      speakSpanish(lastSpeech || 'Prueba de voz masculina en el laboratorio dos mil treinta y cinco.');
     });
 
     btnStopVoice.addEventListener('click', () => {
