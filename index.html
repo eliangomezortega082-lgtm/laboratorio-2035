@@ -17,132 +17,101 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #e9f3fd;
+      background: #dcebf7;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
-    #vr-start-btn {
+    #vr-menu {
       position: fixed;
       left: 50%;
-      bottom: 26px;
+      bottom: 24px;
       transform: translateX(-50%);
       z-index: 20;
-      background: #060b12;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 94vw;
+    }
+    .menu-btn {
+      background: #08121e;
       color: #ffffff;
       border: 2px solid #00b7ff;
       border-radius: 999px;
-      padding: 13px 28px;
-      font-size: 15px;
+      padding: 12px 20px;
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      box-shadow: 0 8px 24px rgba(0, 120, 255, 0.3);
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 22px rgba(0, 120, 255, 0.28);
       cursor: pointer;
     }
-    #vr-start-btn.hidden {
-      display: none;
+    .menu-btn.primary {
+      background: #005bb5;
+      border-color: #7be0ff;
     }
   </style>
 </head>
 <body>
-  <button id="vr-start-btn" type="button">ENTRAR A VR</button>
+  <div id="vr-menu">
+    <button id="vr-start-btn" class="menu-btn primary" type="button">ENTRAR A VR</button>
+    <button id="voice-cycle-btn" class="menu-btn" type="button">VOZ: AUTO (ES-MX)</button>
+  </div>
 
   <a-scene
     id="scene"
     renderer="antialias: true; colorManagement: true; toneMapping: ACESFilmic; toneMappingExposure: 1.0"
     vr-mode-ui="enabled: true"
-    background="color: #e8f2fc"
-    fog="type: linear; color: #e8f2fc; near: 16; far: 38"
+    background="color: #e6f2fc"
   >
-    <a-assets>
-      <canvas id="floor-grid-canvas" width="1024" height="1024"></canvas>
-      <canvas id="wall-panel-canvas" width="1024" height="512"></canvas>
-    </a-assets>
+    <a-entity light="type: ambient; color: #e6f2fc; intensity: 0.95"></a-entity>
+    <a-entity light="type: directional; color: #ffffff; intensity: 0.9; position: 3 8 5"></a-entity>
+    <a-entity light="type: point; color: #00a8ff; intensity: 1.3; distance: 16; decay: 1.2; position: 0 3.5 -3"></a-entity>
 
-    <!-- Iluminación equilibrada para no quemar blancos -->
-    <a-entity light="type: ambient; color: #dceeff; intensity: 0.9"></a-entity>
-    <a-entity light="type: directional; color: #ffffff; intensity: 0.95; position: 4 10 6"></a-entity>
-    <a-entity light="type: directional; color: #38b6ff; intensity: 0.65; position: -6 6 -4"></a-entity>
-    <a-entity light="type: point; color: #00a8ff; intensity: 1.4; distance: 16; decay: 1.2; position: 0 3.8 -2.5"></a-entity>
+    <a-sky color="#eef7ff"></a-sky>
+    <a-circle rotation="-90 0 0" radius="18" material="color: #f3f9ff; roughness: 0.3; metalness: 0.1"></a-circle>
 
-    <!-- Cielo blanco azulado -->
-    <a-sky color="#f2f8ff"></a-sky>
-
-    <!-- Piso técnico con rejilla y líneas azules -->
-    <a-circle
-      rotation="-90 0 0"
-      radius="18"
-      material="src: #floor-grid-canvas; repeat: 4 4; roughness: 0.25; metalness: 0.15"
-    ></a-circle>
-
-    <!-- Anillos azules en el suelo -->
-    <a-ring rotation="-90 0 0" radius-inner="3.6" radius-outer="3.74" position="0 0.02 -2.2" material="color: #009dff; emissive: #00a8ff; emissiveIntensity: 0.85; side: double"></a-ring>
-    <a-ring rotation="-90 0 0" radius-inner="6.6" radius-outer="6.74" position="0 0.02 -2.2" material="color: #4dc3ff; emissive: #009dff; emissiveIntensity: 0.65; side: double"></a-ring>
-
-    <!-- Laboratorio blanco con franjas de luz azul inspirado en la imagen -->
-    <a-entity id="lab-room" position="0 0 -2">
-      <!-- Pared de fondo con paneles y franjas verticales luminosas azules -->
-      <a-box width="14" height="5.5" depth="0.3" position="0 2.75 -7.5" material="src: #wall-panel-canvas; roughness: 0.35; metalness: 0.1"></a-box>
-      <a-box width="0.1" height="5.2" depth="0.36" position="-1.25 2.6 -7.45" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.1"></a-box>
-      <a-box width="0.1" height="5.2" depth="0.36" position="1.25 2.6 -7.45" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.1"></a-box>
-
-      <!-- Paredes laterales con franja inferior azul -->
-      <a-box width="0.3" height="5.5" depth="13" position="-7.2 2.75 -1" material="src: #wall-panel-canvas; roughness: 0.35; metalness: 0.1"></a-box>
-      <a-box width="0.35" height="0.09" depth="12.5" position="-7.02 0.22 -1" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.05"></a-box>
-
-      <a-box width="0.3" height="5.5" depth="13" position="7.2 2.75 -1" material="src: #wall-panel-canvas; roughness: 0.35; metalness: 0.1"></a-box>
-      <a-box width="0.35" height="0.09" depth="12.5" position="7.02 0.22 -1" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.05"></a-box>
-
-      <!-- Plafón superior con luz central y rieles azules -->
-      <a-box width="14.6" height="0.25" depth="13.5" position="0 5.4 -1" material="color: #eef6ff; roughness: 0.35"></a-box>
-      <a-box width="1.8" height="0.06" depth="10.5" position="0 5.25 -1" material="color: #ffffff; emissive: #bfeaff; emissiveIntensity: 0.9"></a-box>
-      <a-box width="0.08" height="0.06" depth="11.5" position="-3.2 5.25 -1" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.1"></a-box>
-      <a-box width="0.08" height="0.06" depth="11.5" position="3.2 5.25 -1" material="color: #00b7ff; emissive: #00b7ff; emissiveIntensity: 1.1"></a-box>
-    </a-entity>
-
-    <!-- Tablero informativo 3D central en la pared frontal -->
+    <!-- Tablero informativo 3D -->
     <a-entity id="vr-info-board" position="0 2.55 -6.2">
-      <a-plane width="4.6" height="1.35" material="color: #ffffff; roughness: 0.25; side: double"></a-plane>
-      <a-plane id="board-border" width="4.68" height="1.43" position="0 0 -0.015" material="color: #009dff; emissive: #00a8ff; emissiveIntensity: 0.85; side: double"></a-plane>
+      <a-plane width="4.8" height="1.35" material="color: #ffffff; roughness: 0.25; side: double"></a-plane>
+      <a-plane width="4.88" height="1.43" position="0 0 -0.015" material="color: #009dff; emissive: #00a8ff; emissiveIntensity: 0.8; side: double"></a-plane>
       <a-text
         id="board-title"
-        value="LABORATORIO 2035 — VR"
+        value="LABORATORIO 2035 — MODO VR"
         align="center"
         color="#004c99"
-        width="4.2"
+        width="4.4"
         position="0 0.38 0.03"
       ></a-text>
       <a-text
         id="board-body"
-        value="Fija el puntero negro 1.2s en cualquiera de las 4 mesas para activar la estación y escuchar la voz."
+        value="Usa el botón VOZ en el menú para cambiar la voz y fija el puntero negro 1.2s en una estación."
         align="center"
         color="#132b42"
-        width="4.1"
-        wrap-count="54"
+        width="4.2"
+        wrap-count="56"
         position="0 -0.1 0.03"
       ></a-text>
     </a-entity>
 
-    <!-- Contenedor donde se crean las 4 mesas alrededor -->
+    <!-- Estaciones en mesas alrededor -->
     <a-entity id="stations-root"></a-entity>
 
-    <!-- Cámara VR con puntero negro bien visible -->
+    <!-- Cámara VR con puntero negro -->
     <a-entity id="rig" position="0 1.6 1.8">
       <a-camera id="vr-camera" look-controls="enabled: true" wasd-controls="enabled: false">
         <a-entity id="gaze-reticle" position="0 0 -1.0">
-          <!-- Aro negro grueso -->
           <a-ring
             id="reticle-outer"
             radius-inner="0.024"
             radius-outer="0.038"
             material="color: #05070a; shader: flat; side: double"
           ></a-ring>
-          <!-- Punto central negro -->
           <a-circle
             id="reticle-dot"
             radius="0.009"
             position="0 0 0.002"
             material="color: #05070a; shader: flat; side: double"
           ></a-circle>
-          <!-- Anillo azul de progreso 1.2s -->
           <a-ring
             id="reticle-progress"
             radius-inner="0.042"
@@ -154,178 +123,136 @@
           ></a-ring>
         </a-entity>
 
-        <a-entity
-          id="gaze-ray"
-          raycaster="objects: .vr-target; far: 16; interval: 50"
-        ></a-entity>
+        <a-entity id="gaze-ray" raycaster="objects: .vr-target; far: 16; interval: 50"></a-entity>
       </a-camera>
-
-      <a-entity laser-controls="hand: left" raycaster="objects: .vr-target; far: 16"></a-entity>
-      <a-entity laser-controls="hand: right" raycaster="objects: .vr-target; far: 16"></a-entity>
     </a-entity>
   </a-scene>
 
   <script>
-    // Generar texturas nítidas en canvas para piso y paneles
-    (function paintTextures() {
-      const floorCanvas = document.getElementById("floor-grid-canvas");
-      const fctx = floorCanvas.getContext("2d");
-      fctx.fillStyle = "#f4f9ff";
-      fctx.fillRect(0, 0, 1024, 1024);
-
-      fctx.strokeStyle = "#cde4f7";
-      fctx.lineWidth = 3;
-      const step = 128;
-      for (let i = 0; i <= 1024; i += step) {
-        fctx.beginPath();
-        fctx.moveTo(i, 0);
-        fctx.lineTo(i, 1024);
-        fctx.stroke();
-
-        fctx.beginPath();
-        fctx.moveTo(0, i);
-        fctx.lineTo(1024, i);
-        fctx.stroke();
-      }
-
-      fctx.strokeStyle = "#00a8ff";
-      fctx.lineWidth = 6;
-      fctx.strokeRect(256, 256, 512, 512);
-
-      const wallCanvas = document.getElementById("wall-panel-canvas");
-      const wctx = wallCanvas.getContext("2d");
-      wctx.fillStyle = "#e8f2fc";
-      wctx.fillRect(0, 0, 1024, 512);
-
-      wctx.strokeStyle = "#b7d8f5";
-      wctx.lineWidth = 4;
-      for (let x = 64; x < 1024; x += 256) {
-        wctx.strokeRect(x, 48, 192, 416);
-      }
-
-      wctx.fillStyle = "#00a8ff";
-      wctx.fillRect(0, 468, 1024, 10);
-    })();
-
-    // Crear cartel flotante nítido en canvas para cada estación
-    function createStationSignTexture(titleText, subtitleText, accentHex = "#0055aa") {
-      const c = document.createElement("canvas");
-      c.width = 768;
-      c.height = 256;
-      const ctx = c.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, c.width, c.height);
-
-      ctx.strokeStyle = "#009dff";
-      ctx.lineWidth = 10;
-      ctx.strokeRect(6, 6, c.width - 12, c.height - 12);
-
-      ctx.fillStyle = accentHex;
-      ctx.font = "bold 34px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(titleText, c.width / 2, 92);
-
-      ctx.fillStyle = "#1b3b5a";
-      ctx.font = "600 25px system-ui, sans-serif";
-      ctx.fillText(subtitleText, c.width / 2, 156);
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
-      return tex;
-    }
-
     const STATIONS = [
       {
         id: "ia-voz-traduccion",
-        kind: "ai",
         label: "ESTACIÓN DE IA: ASISTENTE DE VOZ Y TRADUCCIÓN NEURAL",
-        shortTitle: "ESTACIÓN DE IA",
-        subtitle: "Asistente de Voz y Traducción Neural",
         pos: [-3.4, 0, -2.4],
         rotY: 35,
+        color: "#00a8ff",
         narration: "Estación de inteligencia artificial. Asistentes de voz y traducción neuronal simultánea gestionan el emisor, el mensaje, el canal y el receptor sin herramientas tradicionales."
       },
       {
         id: "telepresencia-holografica",
-        kind: "holo",
         label: "ESTACIÓN DE TELEPRESENCIA: COLABORACIÓN HOLOGRÁFICA",
-        shortTitle: "TELEPRESENCIA HOLOGRÁFICA",
-        subtitle: "Colaboración Global y Realidad Aumentada",
         pos: [-1.25, 0, -4.3],
         rotY: 12,
+        color: "#0088ff",
         narration: "Estación de telepresencia holográfica. Proyecciones tridimensionales y realidad aumentada conectan equipos científicos en tiempo real a escala global."
       },
       {
         id: "automatizacion-gemelos",
-        kind: "auto",
         label: "ESTACIÓN DE AUTOMATIZACIÓN: GEMELOS DIGITALES ROBÓTICOS",
-        shortTitle: "AUTOMATIZACIÓN ROBÓTICA",
-        subtitle: "Gemelos Digitales y Robótica Colaborativa",
         pos: [1.25, 0, -4.3],
         rotY: -12,
+        color: "#0077ee",
         narration: "Estación de automatización robótica entre máquinas. Brazos robóticos colaborativos y gemelos digitales simulan experimentos y sincronizan procesos antes de ejecutarlos."
       },
       {
         id: "seguridad-biosenaletica",
-        kind: "security",
         label: "ESTACIÓN DE SEGURIDAD: BIO-SEÑALÉTICA INTELIGENTE",
-        shortTitle: "SEGURIDAD INTELIGENTE",
-        subtitle: "Bio-Señalética y Simulación de Alertas",
         pos: [3.4, 0, -2.4],
         rotY: -35,
-        narration: "Estación de seguridad inteligente. Iniciando simulación de alerta química y bio-señalética: detectando anomalía, proyectando señalización preventiva y restableciendo contención."
+        color: "#00b7ff",
+        narration: "Estación de seguridad inteligente. Sensores y bio-señalética proyectan alertas visuales inmediatas en el entorno ante fugas o riesgos químicos."
       }
     ];
 
     const DWELL_MS = 1200;
-    const ALERT_SIM_DURATION_MS = 8400;
     const stationsRoot = document.getElementById("stations-root");
     const boardTitle = document.getElementById("board-title");
     const boardBody = document.getElementById("board-body");
-    const boardBorder = document.getElementById("board-border");
     const reticleProgress = document.getElementById("reticle-progress");
     const reticleOuter = document.getElementById("reticle-outer");
     const reticleDot = document.getElementById("reticle-dot");
     const gazeRay = document.getElementById("gaze-ray");
     const sceneEl = document.getElementById("scene");
     const vrBtn = document.getElementById("vr-start-btn");
+    const voiceBtn = document.getElementById("voice-cycle-btn");
 
     let hoveredStationId = null;
     let dwellStart = null;
     let triggeredForCurrentHover = false;
 
-    let alertSimActive = false;
-    let alertSimStart = null;
-    let lastAlertPhase = null;
+    let availableSpanishVoices = [];
+    let selectedVoiceIndex = -1; // -1 = automático
 
-    function speakGoogleVoice(text) {
+    function refreshSpanishVoices() {
       if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
+      const allVoices = window.speechSynthesis.getVoices() || [];
+      const esVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+      availableSpanishVoices = esVoices.length > 0 ? esVoices : allVoices;
+      updateVoiceButtonLabel();
+    }
 
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "es-MX";
-      utter.pitch = 0.94;
-      utter.rate = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const spanishVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("es"));
-      const preferredMale = spanishVoices.find(v =>
+    function getActiveVoice() {
+      if (selectedVoiceIndex >= 0 && selectedVoiceIndex < availableSpanishVoices.length) {
+        return availableSpanishVoices[selectedVoiceIndex];
+      }
+      if (availableSpanishVoices.length === 0) return null;
+      const preferredMale = availableSpanishVoices.find(v =>
         /jorge|diego|carlos|mateo|pablo|alvaro|enrique|male|google español/i.test(v.name)
       );
-      if (preferredMale) {
-        utter.voice = preferredMale;
-      } else if (spanishVoices.length > 0) {
-        utter.voice = spanishVoices[0];
-      }
+      return preferredMale || availableSpanishVoices[0];
+    }
 
-      window.speechSynthesis.speak(utter);
+    function updateVoiceButtonLabel() {
+      if (selectedVoiceIndex < 0) {
+        voiceBtn.textContent = "VOZ: AUTO (ES-MX)";
+        return;
+      }
+      const v = availableSpanishVoices[selectedVoiceIndex];
+      const shortName = v ? v.name.replace(/Google|Microsoft|Apple/gi, "").trim().slice(0, 18) : "VOZ";
+      voiceBtn.textContent = `VOZ: ${shortName || `OPCIÓN ${selectedVoiceIndex + 1}`}`;
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "es-MX";
+        utter.pitch = 0.94;
+        utter.rate = 1.0;
+
+        const voice = getActiveVoice();
+        if (voice) {
+          utter.voice = voice;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        // Evita fallos si el navegador bloquea o reinicia la síntesis
+      }
     }
 
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      refreshSpanishVoices();
+      window.speechSynthesis.onvoiceschanged = refreshSpanishVoices;
     }
+
+    voiceBtn.addEventListener("click", () => {
+      refreshSpanishVoices();
+      if (availableSpanishVoices.length === 0) {
+        boardBody.setAttribute("value", "No se detectaron voces instaladas en este navegador. Revisa Texto a voz en el sistema.");
+        return;
+      }
+      if (selectedVoiceIndex < availableSpanishVoices.length - 1) {
+        selectedVoiceIndex += 1;
+      } else {
+        selectedVoiceIndex = -1;
+      }
+      updateVoiceButtonLabel();
+      const active = getActiveVoice();
+      const label = active ? `${active.name} (${active.lang})` : "Automática español";
+      boardBody.setAttribute("value", `Voz seleccionada: ${label}`);
+      speakText(`Voz cambiada a ${label}`);
+    });
 
     function setProgressRing(ratio) {
       const clamped = Math.max(0, Math.min(1, ratio));
@@ -344,271 +271,58 @@
       });
     }
 
-    function applySecuritySimVisuals(phase, elapsed) {
-      const beaconBar = document.getElementById("sec-beacon-bar");
-      const alertSign = document.getElementById("sec-alert-sign");
-      const floorProj = document.getElementById("sec-floor-proj");
-      const pulse = 0.75 + 0.55 * Math.sin(elapsed * 0.012);
-      const scalePulse = phase === "danger" ? (1.06 + 0.24 * Math.abs(Math.sin(elapsed * 0.01))) : 1.0;
-
-      if (phase === "danger") {
-        if (beaconBar) beaconBar.setAttribute("material", `color: #ff6a00; emissive: #ff5500; emissiveIntensity: ${(1.2 + pulse).toFixed(2)}`);
-        if (alertSign) {
-          alertSign.setAttribute("scale", `${scalePulse.toFixed(2)} ${scalePulse.toFixed(2)} 1`);
-          alertSign.setAttribute("material", `color: #ff7700; emissive: #ff5500; emissiveIntensity: ${(1.3 + pulse * 0.5).toFixed(2)}; side: double`);
-        }
-        if (floorProj) floorProj.setAttribute("material", `color: #ff9d3b; emissive: #ff6600; emissiveIntensity: ${(0.95 + pulse * 0.4).toFixed(2)}; opacity: 0.85; transparent: true`);
-        boardBorder.setAttribute("material", "color: #ff7700; emissive: #ff5500; emissiveIntensity: 1.1; side: double");
-      } else if (phase === "containment") {
-        if (beaconBar) beaconBar.setAttribute("material", `color: #00d4ff; emissive: #00a8ff; emissiveIntensity: ${(1.0 + pulse * 0.4).toFixed(2)}`);
-        if (alertSign) {
-          alertSign.setAttribute("scale", "1 1 1");
-          alertSign.setAttribute("material", "color: #00b7ff; emissive: #009dff; emissiveIntensity: 1.05; side: double");
-        }
-        if (floorProj) floorProj.setAttribute("material", `color: #5cd6ff; emissive: #00a8ff; emissiveIntensity: ${(0.85 + pulse * 0.3).toFixed(2)}; opacity: 0.8; transparent: true`);
-        boardBorder.setAttribute("material", "color: #00b7ff; emissive: #00d4ff; emissiveIntensity: 0.95; side: double");
-      } else {
-        if (beaconBar) beaconBar.setAttribute("material", "color: #00c8ff; emissive: #00b7ff; emissiveIntensity: 1.1");
-        if (alertSign) {
-          alertSign.setAttribute("scale", "1 1 1");
-          alertSign.setAttribute("material", "color: #ff9900; emissive: #ff7700; emissiveIntensity: 1.05; side: double");
-        }
-        if (floorProj) floorProj.setAttribute("material", "color: #66d9ff; emissive: #00a8ff; emissiveIntensity: 0.85; opacity: 0.78; transparent: true");
-        boardBorder.setAttribute("material", "color: #009dff; emissive: #00a8ff; emissiveIntensity: 0.85; side: double");
-      }
-    }
-
-    function startSecurityAlertSimulation() {
-      alertSimActive = true;
-      alertSimStart = performance.now();
-      lastAlertPhase = null;
-      boardTitle.setAttribute("value", "SIMULACIÓN DE ALERTA — BIO-SEÑALÉTICA");
-      boardBody.setAttribute("value", "FASE 1/2: Detección de riesgo químico. Activando señalización visual y rutas de precaución...");
-      applySecuritySimVisuals("danger", 0);
-    }
-
     function selectStation(station) {
-      if (station.kind !== "security") {
-        alertSimActive = false;
-        lastAlertPhase = null;
-        applySecuritySimVisuals("idle", 0);
-        boardTitle.setAttribute("value", station.label);
-        boardBody.setAttribute("value", station.narration);
-      } else {
-        startSecurityAlertSimulation();
-      }
-
-      STATIONS.forEach(s => {
-        const ring = document.getElementById(`table-ring-${s.id}`);
-        if (ring) {
-          const isSelected = s.id === station.id;
-          ring.setAttribute("material", {
-            color: isSelected ? "#00e5ff" : "#009dff",
-            emissive: isSelected ? "#00e5ff" : "#00b7ff",
-            emissiveIntensity: isSelected ? 1.4 : 0.8,
-            side: "double"
-          });
-        }
-      });
-
-      speakGoogleVoice(station.narration);
+      boardTitle.setAttribute("value", station.label);
+      boardBody.setAttribute("value", station.narration);
+      speakText(station.narration);
     }
 
-    function buildStationVisuals(station, group) {
-      // Mesa científica blanca sólida con borde azul
+    STATIONS.forEach(station => {
+      const group = document.createElement("a-entity");
+      group.setAttribute("position", `${station.pos[0]} ${station.pos[1]} ${station.pos[2]}`);
+      group.setAttribute("rotation", `0 ${station.rotY} 0`);
+
       const tableTop = document.createElement("a-box");
       tableTop.setAttribute("width", "1.9");
       tableTop.setAttribute("height", "0.1");
       tableTop.setAttribute("depth", "1.1");
       tableTop.setAttribute("position", "0 0.82 0");
-      tableTop.setAttribute("material", "color: #ffffff; metalness: 0.3; roughness: 0.25");
-
-      const tableTrim = document.createElement("a-box");
-      tableTrim.setAttribute("width", "1.94");
-      tableTrim.setAttribute("height", "0.025");
-      tableTrim.setAttribute("depth", "1.14");
-      tableTrim.setAttribute("position", "0 0.77 0");
-      tableTrim.setAttribute("material", "color: #00a8ff; emissive: #00b7ff; emissiveIntensity: 0.9");
+      tableTop.setAttribute("material", "color: #ffffff; roughness: 0.25");
 
       const pedestal = document.createElement("a-box");
-      pedestal.setAttribute("width", "1.35");
+      pedestal.setAttribute("width", "1.3");
       pedestal.setAttribute("height", "0.76");
       pedestal.setAttribute("depth", "0.7");
       pedestal.setAttribute("position", "0 0.38 0");
-      pedestal.setAttribute("material", "color: #dcebfa; metalness: 0.35; roughness: 0.3");
+      pedestal.setAttribute("material", "color: #d9ecfa; roughness: 0.35");
 
-      const floorRing = document.createElement("a-ring");
-      floorRing.setAttribute("id", `table-ring-${station.id}`);
-      floorRing.setAttribute("rotation", "-90 0 0");
-      floorRing.setAttribute("radius-inner", "1.15");
-      floorRing.setAttribute("radius-outer", "1.28");
-      floorRing.setAttribute("position", "0 0.02 0");
-      floorRing.setAttribute("material", "color: #009dff; emissive: #00b7ff; emissiveIntensity: 0.8; side: double");
+      const hub = document.createElement("a-octahedron");
+      hub.setAttribute("radius", "0.26");
+      hub.setAttribute("position", "0 1.35 0");
+      hub.setAttribute("animation", "property: rotation; to: 0 360 0; loop: true; dur: 7500; easing: linear");
+      hub.setAttribute("material", `color: ${station.color}; emissive: ${station.color}; emissiveIntensity: 0.9`);
 
-      group.appendChild(tableTop);
-      group.appendChild(tableTrim);
-      group.appendChild(pedestal);
-      group.appendChild(floorRing);
-
-      if (station.kind === "ai") {
-        const emitter = document.createElement("a-sphere");
-        emitter.setAttribute("radius", "0.12");
-        emitter.setAttribute("position", "-0.6 1.0 0.15");
-        emitter.setAttribute("material", "color: #00a8ff; emissive: #00b7ff; emissiveIntensity: 0.95");
-
-        const receiver = document.createElement("a-sphere");
-        receiver.setAttribute("radius", "0.12");
-        receiver.setAttribute("position", "0.6 1.0 0.15");
-        receiver.setAttribute("material", "color: #00a8ff; emissive: #00b7ff; emissiveIntensity: 0.95");
-
-        const crystal = document.createElement("a-octahedron");
-        crystal.setAttribute("radius", "0.28");
-        crystal.setAttribute("scale", "0.75 1.4 0.75");
-        crystal.setAttribute("position", "0 1.45 0");
-        crystal.setAttribute("animation", "property: rotation; to: 0 360 0; loop: true; dur: 7000; easing: linear");
-        crystal.setAttribute("material", "color: #7be0ff; emissive: #00b7ff; emissiveIntensity: 1.05");
-
-        const waveRing = document.createElement("a-torus");
-        waveRing.setAttribute("radius", "0.42");
-        waveRing.setAttribute("tube", "0.018");
-        waveRing.setAttribute("position", "0 1.45 0");
-        waveRing.setAttribute("animation", "property: scale; from: 0.75 0.75 0.75; to: 1.2 1.2 1.2; dir: alternate; loop: true; dur: 1800");
-        waveRing.setAttribute("material", "color: #00d4ff; emissive: #00d4ff; emissiveIntensity: 1.05");
-
-        group.appendChild(emitter);
-        group.appendChild(receiver);
-        group.appendChild(crystal);
-        group.appendChild(waveRing);
-      } else if (station.kind === "holo") {
-        const holoBase = document.createElement("a-cylinder");
-        holoBase.setAttribute("radius", "0.45");
-        holoBase.setAttribute("height", "0.07");
-        holoBase.setAttribute("position", "0 0.91 0");
-        holoBase.setAttribute("material", "color: #b8e1ff; emissive: #0088ff; emissiveIntensity: 0.75");
-
-        const globe = document.createElement("a-sphere");
-        globe.setAttribute("radius", "0.34");
-        globe.setAttribute("position", "0 1.45 0");
-        globe.setAttribute("animation", "property: rotation; to: 0 360 0; loop: true; dur: 11000; easing: linear");
-        globe.setAttribute("material", "color: #4dc3ff; emissive: #0088ff; emissiveIntensity: 0.85");
-
-        const holoRing = document.createElement("a-torus");
-        holoRing.setAttribute("radius", "0.48");
-        holoRing.setAttribute("tube", "0.016");
-        holoRing.setAttribute("rotation", "70 0 0");
-        holoRing.setAttribute("position", "0 1.45 0");
-        holoRing.setAttribute("material", "color: #00e5ff; emissive: #00e5ff; emissiveIntensity: 1.15");
-
-        group.appendChild(holoBase);
-        group.appendChild(globe);
-        group.appendChild(holoRing);
-      } else if (station.kind === "auto") {
-        [-0.65, 0.65].forEach((xArm, idx) => {
-          const dir = idx === 0 ? 1 : -1;
-          const armBase = document.createElement("a-cylinder");
-          armBase.setAttribute("radius", "0.14");
-          armBase.setAttribute("height", "0.12");
-          armBase.setAttribute("position", `${xArm} 0.93 0`);
-          armBase.setAttribute("material", "color: #ffffff; metalness: 0.5; roughness: 0.25");
-
-          const armLower = document.createElement("a-box");
-          armLower.setAttribute("width", "0.1");
-          armLower.setAttribute("height", "0.45");
-          armLower.setAttribute("depth", "0.1");
-          armLower.setAttribute("position", `${xArm + dir * 0.12} 1.15 0`);
-          armLower.setAttribute("rotation", `0 0 ${-dir * 28}`);
-          armLower.setAttribute("material", "color: #d4ebff; metalness: 0.55; roughness: 0.25");
-
-          const armUpper = document.createElement("a-box");
-          armUpper.setAttribute("width", "0.085");
-          armUpper.setAttribute("height", "0.38");
-          armUpper.setAttribute("depth", "0.085");
-          armUpper.setAttribute("position", `${xArm + dir * 0.3} 1.38 0`);
-          armUpper.setAttribute("rotation", `0 0 ${-dir * 60}`);
-          armUpper.setAttribute("material", "color: #00a8ff; emissive: #0088ff; emissiveIntensity: 0.7");
-
-          group.appendChild(armBase);
-          group.appendChild(armLower);
-          group.appendChild(armUpper);
-        });
-
-        const twinHolo = document.createElement("a-dodecahedron");
-        twinHolo.setAttribute("radius", "0.26");
-        twinHolo.setAttribute("position", "0 1.36 0");
-        twinHolo.setAttribute("animation", "property: rotation; to: 360 360 0; loop: true; dur: 8500; easing: linear");
-        twinHolo.setAttribute("material", "color: #66d9ff; emissive: #009dff; emissiveIntensity: 0.95; wireframe: true");
-
-        group.appendChild(twinHolo);
-      } else if (station.kind === "security") {
-        const sensorColumn = document.createElement("a-box");
-        sensorColumn.setAttribute("width", "0.34");
-        sensorColumn.setAttribute("height", "1.15");
-        sensorColumn.setAttribute("depth", "0.24");
-        sensorColumn.setAttribute("position", "0 1.44 -0.2");
-        sensorColumn.setAttribute("material", "color: #e3f0fc; metalness: 0.45; roughness: 0.3");
-
-        const beaconBar = document.createElement("a-box");
-        beaconBar.setAttribute("id", "sec-beacon-bar");
-        beaconBar.setAttribute("width", "0.07");
-        beaconBar.setAttribute("height", "1.0");
-        beaconBar.setAttribute("depth", "0.27");
-        beaconBar.setAttribute("position", "0 1.44 -0.2");
-        beaconBar.setAttribute("material", "color: #00c8ff; emissive: #00b7ff; emissiveIntensity: 1.05");
-
-        const alertSign = document.createElement("a-triangle");
-        alertSign.setAttribute("id", "sec-alert-sign");
-        alertSign.setAttribute("vertex-a", "0 0.18 0");
-        alertSign.setAttribute("vertex-b", "-0.18 -0.15 0");
-        alertSign.setAttribute("vertex-c", "0.18 -0.15 0");
-        alertSign.setAttribute("position", "0 1.12 0.18");
-        alertSign.setAttribute("material", "color: #ff9900; emissive: #ff7700; emissiveIntensity: 1.05; side: double");
-
-        const floorProjection = document.createElement("a-plane");
-        floorProjection.setAttribute("id", "sec-floor-proj");
-        floorProjection.setAttribute("width", "1.1");
-        floorProjection.setAttribute("height", "0.6");
-        floorProjection.setAttribute("rotation", "-90 0 0");
-        floorProjection.setAttribute("position", "0 0.88 0.12");
-        floorProjection.setAttribute("material", "color: #66d9ff; emissive: #00a8ff; emissiveIntensity: 0.85; opacity: 0.78; transparent: true");
-
-        group.appendChild(sensorColumn);
-        group.appendChild(beaconBar);
-        group.appendChild(alertSign);
-        group.appendChild(floorProjection);
-      }
-    }
-
-    // Construir las 4 mesas alrededor con cartel nítido en canvas
-    STATIONS.forEach(station => {
-      const group = document.createElement("a-entity");
-      group.setAttribute("id", `station-${station.id}`);
-      group.setAttribute("position", `${station.pos[0]} ${station.pos[1]} ${station.pos[2]}`);
-      group.setAttribute("rotation", `0 ${station.rotY} 0`);
-
-      buildStationVisuals(station, group);
-
-      const signPlane = document.createElement("a-plane");
-      signPlane.setAttribute("width", "1.65");
-      signPlane.setAttribute("height", "0.55");
-      signPlane.setAttribute("position", "0 2.05 0");
-      signPlane.setAttribute("material", "side: double; roughness: 0.25");
-      const signEntity = signPlane;
-      signEntity.addEventListener("loaded", () => {
-        const tex = createStationSignTexture(station.shortTitle, station.subtitle);
-        signEntity.getObject3D("mesh").material.map = tex;
-        signEntity.getObject3D("mesh").material.needsUpdate = true;
-      });
+      const label = document.createElement("a-text");
+      label.setAttribute("value", station.label);
+      label.setAttribute("align", "center");
+      label.setAttribute("color", "#004c99");
+      label.setAttribute("width", "2.6");
+      label.setAttribute("wrap-count", "34");
+      label.setAttribute("position", "0 1.95 0");
 
       const hitMesh = document.createElement("a-box");
       hitMesh.setAttribute("class", "vr-target");
       hitMesh.setAttribute("width", "2.0");
-      hitMesh.setAttribute("height", "2.1");
-      hitMesh.setAttribute("depth", "1.3");
-      hitMesh.setAttribute("position", "0 1.15 0");
+      hitMesh.setAttribute("height", "2.0");
+      hitMesh.setAttribute("depth", "1.2");
+      hitMesh.setAttribute("position", "0 1.05 0");
       hitMesh.setAttribute("material", "opacity: 0; transparent: true; depthWrite: false");
       hitMesh.dataset.stationId = station.id;
 
-      group.appendChild(signPlane);
+      group.appendChild(tableTop);
+      group.appendChild(pedestal);
+      group.appendChild(hub);
+      group.appendChild(label);
       group.appendChild(hitMesh);
       stationsRoot.appendChild(group);
     });
@@ -624,44 +338,28 @@
           dwellStart = null;
           triggeredForCurrentHover = false;
           setProgressRing(0);
-        } else if (hoveredStationId !== targetStationId) {
+          return;
+        }
+
+        if (hoveredStationId !== targetStationId) {
           hoveredStationId = targetStationId;
           dwellStart = time;
           triggeredForCurrentHover = false;
           setProgressRing(0.05);
-        } else if (!triggeredForCurrentHover && dwellStart !== null) {
-          const elapsed = time - dwellStart;
-          setProgressRing(elapsed / DWELL_MS);
-
-          if (elapsed >= DWELL_MS) {
-            triggeredForCurrentHover = true;
-            setProgressRing(1);
-            const stationObj = STATIONS.find(s => s.id === targetStationId);
-            if (stationObj) {
-              selectStation(stationObj);
-            }
-          }
+          return;
         }
 
-        if (alertSimActive && alertSimStart !== null) {
-          const simElapsed = performance.now() - alertSimStart;
-          if (simElapsed < 4200) {
-            if (lastAlertPhase !== "danger") {
-              lastAlertPhase = "danger";
-              boardBody.setAttribute("value", "SIMULACIÓN ACTIVA: Riesgo químico detectado. Proyectando alerta visual y zona de precaución.");
-            }
-            applySecuritySimVisuals("danger", simElapsed);
-          } else if (simElapsed < ALERT_SIM_DURATION_MS) {
-            if (lastAlertPhase !== "containment") {
-              lastAlertPhase = "containment";
-              boardBody.setAttribute("value", "CONTENCIÓN COMPLETADA: Bio-señalética estabilizando el entorno de seguridad.");
-            }
-            applySecuritySimVisuals("containment", simElapsed);
-          } else {
-            alertSimActive = false;
-            lastAlertPhase = null;
-            applySecuritySimVisuals("idle", 0);
-            boardBody.setAttribute("value", "Simulación finalizada. El sistema de bio-señalética inteligente permanece operativo.");
+        if (triggeredForCurrentHover || dwellStart === null) return;
+
+        const elapsed = time - dwellStart;
+        setProgressRing(elapsed / DWELL_MS);
+
+        if (elapsed >= DWELL_MS) {
+          triggeredForCurrentHover = true;
+          setProgressRing(1);
+          const stationObj = STATIONS.find(s => s.id === targetStationId);
+          if (stationObj) {
+            selectStation(stationObj);
           }
         }
       }
@@ -670,22 +368,12 @@
     sceneEl.setAttribute("gaze-dwell-tracker", "");
 
     vrBtn.addEventListener("click", () => {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.getVoices();
-        const welcome = new SpeechSynthesisUtterance("Laboratorio 2035 en modo realidad virtual. Dirige el puntero a una estación.");
-        welcome.lang = "es-MX";
-        welcome.pitch = 0.94;
-        welcome.rate = 1.0;
-        window.speechSynthesis.speak(welcome);
-      }
+      refreshSpanishVoices();
+      speakText("Laboratorio 2035 en modo realidad virtual. Dirige el puntero negro a una estación.");
       if (sceneEl.enterVR) {
         sceneEl.enterVR().catch(() => {});
       }
-      vrBtn.classList.add("hidden");
     });
-
-    sceneEl.addEventListener("enter-vr", () => vrBtn.classList.add("hidden"));
-    sceneEl.addEventListener("exit-vr", () => vrBtn.classList.remove("hidden"));
   </script>
 </body>
 </html>
