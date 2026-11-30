@@ -1,657 +1,460 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Laboratorio 2035 VR — Sector Bio-Científico</title>
+  <title>Laboratorio 2035 — VR</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #05070a;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #f1f5f9;
+      background: #ffffff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
-    #vr-start-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at 50% 20%, #1c1115 0%, #05070a 78%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      gap: 16px;
-    }
-    #vr-start-overlay h1 {
-      font-size: 1.5rem;
-      line-height: 1.25;
-      color: #f87171;
-      text-shadow: 0 0 20px rgba(248, 113, 113, 0.35);
-      letter-spacing: 0.5px;
-    }
-    #vr-start-overlay p {
-      max-width: 480px;
-      font-size: 0.95rem;
-      line-height: 1.45;
-      color: #cbd5e1;
-    }
-    .btn-vr-launch {
-      background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%);
-      color: #ffffff;
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      border-radius: 999px;
-      padding: 15px 28px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 0 24px rgba(220, 38, 38, 0.4);
-    }
-    #hud-card {
+    /* Solo un botón mínimo inicial para desbloquear audio/VR si el visor lo exige */
+    #vr-start-btn {
       position: fixed;
       left: 50%;
-      bottom: 12px;
+      bottom: 28px;
       transform: translateX(-50%);
-      z-index: 900;
-      width: min(94vw, 720px);
-      background: rgba(10, 13, 18, 0.9);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      border-radius: 14px;
-      padding: 11px 14px;
-      backdrop-filter: blur(8px);
-    }
-    #hud-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-    #hud-title {
-      font-size: 0.84rem;
+      z-index: 20;
+      background: linear-gradient(135deg, #0077ff, #00d4ff);
+      color: #ffffff;
+      border: 2px solid #9be7ff;
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-size: 16px;
       font-weight: 700;
-      color: #fca5a5;
-      text-transform: uppercase;
-    }
-    #hud-badge {
-      font-size: 0.72rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(153, 27, 27, 0.3);
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      color: #fecaca;
-    }
-    #hud-text {
-      font-size: 0.85rem;
-      line-height: 1.35;
-      color: #f8fafc;
-      margin-bottom: 7px;
-    }
-    #hud-meta {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      font-size: 0.75rem;
-      color: #cbd5e1;
-      background: rgba(17, 24, 39, 0.85);
-      border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 7px;
-    }
-    #hud-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .hud-btn {
-      background: rgba(31, 41, 55, 0.95);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.74rem;
-      font-weight: 600;
+      letter-spacing: 0.5px;
+      box-shadow: 0 10px 30px rgba(0, 140, 255, 0.35);
       cursor: pointer;
     }
-    .hud-btn.active {
-      border-color: #f87171;
-      color: #fca5a5;
+    #vr-start-btn.hidden {
+      display: none;
     }
   </style>
 </head>
 <body>
-  <div id="vr-start-overlay">
-    <h1>LABORATORIO 2035 // SECTOR BIO-CIENTÍFICO</h1>
-    <p>
-      Mantén la mira del centro fija por 1.2 segundos sobre una estación o sobre los botones del panel
-      para abrir su ficha y activar la narración.
-    </p>
-    <button id="btn-enter-vr" class="btn-vr-launch" type="button">
-      Activar Cabeza + Modo VR
-    </button>
-  </div>
-
-  <div id="hud-card" aria-live="polite">
-    <div id="hud-header">
-      <div id="hud-title">Ficha · Unidad de Contención 2035</div>
-      <div id="hud-badge">4 Estaciones</div>
-    </div>
-    <div id="hud-text">Fija la mirada (1.2s) en cualquier estación o botón dentro de la escena para abrir su ficha.</div>
-    <div id="hud-meta">
-      <div><strong>Protocolo:</strong> <span id="meta-role">Inspección de sector</span></div>
-      <div><strong>Voz / Mira:</strong> <span id="meta-mode">Listo</span></div>
-    </div>
-    <div id="hud-actions">
-      <button id="btn-replay" class="hud-btn" type="button">Repetir voz</button>
-      <button id="btn-switch-voice" class="hud-btn" type="button">Cambiar voz</button>
-      <button id="btn-stop-voice" class="hud-btn" type="button">Silenciar</button>
-      <button id="btn-next-station" class="hud-btn active" type="button">Siguiente estación</button>
-    </div>
-  </div>
+  <button id="vr-start-btn" type="button">ENTRAR A VR</button>
 
   <a-scene
-    id="lab-scene"
+    id="scene"
+    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true; toneMapping: ACESFilmic; toneMappingExposure: 1.05"
     vr-mode-ui="enabled: true"
-    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true"
-    device-orientation-permission-ui="enabled: false"
+    background="color: #f4f8ff"
+    fog="type: linear; color: #eef5ff; near: 14; far: 36"
   >
-    <a-assets>
-      <canvas id="grid-tex" width="512" height="512"></canvas>
-    </a-assets>
+    <a-assets></a-assets>
 
-    <a-sky color="#05070b"></a-sky>
-    <a-entity light="type: ambient; color: #94a3b8; intensity: 0.7"></a-entity>
-    <a-entity light="type: directional; color: #e2e8f0; intensity: 1.25" position="4 9 5"></a-entity>
-    <a-entity light="type: point; color: #ef4444; intensity: 2.1; distance: 16" position="0 4.2 -4"></a-entity>
-    <a-entity light="type: point; color: #38bdf8; intensity: 1.5; distance: 14" position="-3.5 2.6 -3.2"></a-entity>
-    <a-entity light="type: point; color: #f59e0b; intensity: 1.5; distance: 14" position="3.5 2.6 -3.2"></a-entity>
+    <!-- Iluminación limpia y futurista en tonos azules -->
+    <a-entity light="type: ambient; color: #e8f3ff; intensity: 1.35"></a-entity>
+    <a-entity light="type: directional; color: #ffffff; intensity: 1.4; position: 6 12 8"></a-entity>
+    <a-entity light="type: directional; color: #4db8ff; intensity: 1.1; position: -8 7 -6"></a-entity>
+    <a-entity light="type: point; color: #00a8ff; intensity: 2.2; distance: 18; decay: 1.5; position: 0 4 0"></a-entity>
 
-    <!-- Piso industrial de rejilla oscura y anillos de contención -->
+    <!-- Cielo blanco luminoso -->
+    <a-sky color="#f7fbff"></a-sky>
+
+    <!-- Piso técnico blanco con anillos y guías azules -->
     <a-circle
-      id="lab-floor"
       rotation="-90 0 0"
-      radius="15"
-      material="src: #grid-tex; repeat: 14 14; roughness: 0.45; metalness: 0.7"
+      radius="22"
+      material="color: #ffffff; roughness: 0.25; metalness: 0.1"
     ></a-circle>
-    <a-cylinder position="0 0.03 -3.6" radius="2.4" height="0.06" color="#111827"></a-cylinder>
-    <a-ring rotation="-90 0 0" radius-inner="2.1" radius-outer="2.26" position="0 0.065 -3.6" color="#dc2626"></a-ring>
-    <a-ring rotation="-90 0 0" radius-inner="5.6" radius-outer="5.82" position="0 0.02 0" color="#334155"></a-ring>
-    <a-ring rotation="-90 0 0" radius-inner="9.3" radius-outer="9.52" position="0 0.02 0" color="#7f1d1d"></a-ring>
 
-    <!-- Estructura arquitectónica estilo instalación subterránea -->
-    <a-entity id="lab-architecture">
-      <a-torus
-        position="0 5.4 -3.5"
-        rotation="90 0 0"
-        radius="7.2"
-        radius-tubular="0.09"
-        color="#475569"
-      ></a-torus>
-      <a-torus
-        position="0 4.5 -3.5"
-        rotation="90 0 0"
-        radius="4.8"
-        radius-tubular="0.04"
-        color="#991b1b"
-      ></a-torus>
+    <a-ring
+      rotation="-90 0 0"
+      radius-inner="3.6"
+      radius-outer="3.78"
+      position="0 0.015 0"
+      material="color: #009dff; emissive: #009dff; emissiveIntensity: 0.7; side: double"
+    ></a-ring>
 
-      <a-cylinder position="-6.8 2.7 -2.2" radius="0.18" height="5.4" color="#1e293b"></a-cylinder>
-      <a-cylinder position="-6.8 1.6 -2.2" radius="0.22" height="0.14" color="#dc2626"></a-cylinder>
+    <a-ring
+      rotation="-90 0 0"
+      radius-inner="7.2"
+      radius-outer="7.36"
+      position="0 0.015 0"
+      material="color: #5cc8ff; emissive: #38b6ff; emissiveIntensity: 0.45; side: double"
+    ></a-ring>
 
-      <a-cylinder position="6.8 2.7 -2.2" radius="0.18" height="5.4" color="#1e293b"></a-cylinder>
-      <a-cylinder position="6.8 1.6 -2.2" radius="0.22" height="0.14" color="#dc2626"></a-cylinder>
+    <a-ring
+      rotation="-90 0 0"
+      radius-inner="10.8"
+      radius-outer="10.94"
+      position="0 0.015 0"
+      material="color: #99dcff; emissive: #66c7ff; emissiveIntensity: 0.35; side: double"
+    ></a-ring>
 
-      <a-cylinder position="-4.2 2.7 -7.2" radius="0.18" height="5.4" color="#1e293b"></a-cylinder>
-      <a-cylinder position="-4.2 1.6 -7.2" radius="0.22" height="0.14" color="#d97706"></a-cylinder>
+    <!-- Arco superior futurista sobre el laboratorio -->
+    <a-torus
+      radius="7.3"
+      tube="0.06"
+      arc="160"
+      rotation="0 0 10"
+      position="0 0.1 -6.5"
+      material="color: #0088ff; emissive: #00b7ff; emissiveIntensity: 0.85; metalness: 0.6; roughness: 0.2"
+    ></a-torus>
 
-      <a-cylinder position="4.2 2.7 -7.2" radius="0.18" height="5.4" color="#1e293b"></a-cylinder>
-      <a-cylinder position="4.2 1.6 -7.2" radius="0.22" height="0.14" color="#d97706"></a-cylinder>
+    <!-- Columna central holográfica -->
+    <a-entity position="0 0 -1.5">
+      <a-cylinder
+        radius="0.65"
+        height="0.22"
+        position="0 0.11 0"
+        material="color: #dbeeff; metalness: 0.7; roughness: 0.2"
+      ></a-cylinder>
+      <a-cylinder
+        radius="0.08"
+        height="3.4"
+        position="0 1.85 0"
+        material="color: #8fe3ff; emissive: #00a2ff; emissiveIntensity: 0.75; opacity: 0.75; transparent: true"
+      ></a-cylinder>
+      <a-octahedron
+        radius="0.34"
+        position="0 2.55 0"
+        animation="property: rotation; to: 0 360 360; loop: true; dur: 9000; easing: linear"
+        material="color: #00c8ff; emissive: #0088ff; emissiveIntensity: 0.9; metalness: 0.4; roughness: 0.15"
+      ></a-octahedron>
     </a-entity>
 
-    <!-- Ficha / Consola 3D dentro del mundo VR -->
-    <a-entity id="vr-panel" position="0 2.65 -4.4">
-      <a-plane width="3.8" height="1.55" color="#0b0f17" material="opacity: 0.94; transparent: true"></a-plane>
-      <a-box width="3.84" height="0.035" depth="0.04" position="0 0.76 0.02" color="#dc2626"></a-box>
-      <a-box width="3.84" height="0.035" depth="0.04" position="0 -0.76 0.02" color="#dc2626"></a-box>
-      <a-text
-        id="vr-panel-title"
-        value="UNIDAD DE CONTENCION 2035"
-        align="center"
-        color="#fca5a5"
-        width="5.6"
-        position="0 0.45 0.03"
-      ></a-text>
-      <a-text
-        id="vr-panel-body"
-        value="Fija la mira (1.2s) en una estacion o boton"
-        align="center"
-        color="#e2e8f0"
+    <!-- Tablero flotante en 3D (sin panel táctil ni pantalla 2D) -->
+    <a-entity id="vr-info-board" position="0 2.35 -4.2">
+      <a-plane
         width="4.4"
-        position="0 -0.02 0.03"
+        height="1.55"
+        material="color: #ffffff; opacity: 0.92; transparent: true; roughness: 0.2; metalness: 0.05"
+      ></a-plane>
+      <a-plane
+        width="4.46"
+        height="1.61"
+        position="0 0 -0.01"
+        material="color: #009dff; emissive: #00b7ff; emissiveIntensity: 0.65"
+      ></a-plane>
+      <a-text
+        id="board-title"
+        value="LABORATORIO 2035 — MODO VR"
+        align="center"
+        color="#0055aa"
+        width="4.1"
+        position="0 0.44 0.02"
       ></a-text>
-
-      <a-entity id="vr-btn-next" class="gaze-target" position="-0.95 -0.46 0.05">
-        <a-box width="1.45" height="0.36" depth="0.07" color="#991b1b"></a-box>
-        <a-text value="SIGUIENTE" align="center" color="#ffffff" width="3.2" position="0 0 0.05"></a-text>
-      </a-entity>
-
-      <a-entity id="vr-btn-speak" class="gaze-target" position="0.95 -0.46 0.05">
-        <a-box width="1.45" height="0.36" depth="0.07" color="#1e3a8a"></a-box>
-        <a-text value="REPETIR VOZ" align="center" color="#ffffff" width="3.2" position="0 0 0.05"></a-text>
-      </a-entity>
+      <a-text
+        id="board-body"
+        value="Dirige la mirada a una estación durante 1.2s para activarla y escuchar la narración."
+        align="center"
+        color="#18324a"
+        width="3.9"
+        wrap-count="52"
+        position="0 -0.08 0.02"
+      ></a-text>
     </a-entity>
 
-    <!-- Estación 1: Unidad Mecánica de Precisión -->
-    <a-entity
-      id="station-1"
-      class="lab-station gaze-target"
-      data-index="0"
-      data-title="1. Unidad Mecánica de Contención"
-      data-role="Manipulación remota en zona restringida"
-      data-speech="Estación uno: Unidad mecánica de contención. Opera muestras y cápsulas en zonas restringidas sin exposición directa."
-      position="-3.8 0 -3.1"
-      rotation="0 36 0"
-    >
-      <a-cylinder position="0 0.2 0" radius="1.08" height="0.4" color="#111827"></a-cylinder>
-      <a-torus position="0 0.41 0" rotation="90 0 0" radius="1.04" radius-tubular="0.035" color="#38bdf8"></a-torus>
-      <a-cylinder position="0 0.85 0" radius="0.36" height="0.9" color="#1f2937"></a-cylinder>
-      <a-sphere position="0 1.32 0" radius="0.26" color="#0284c7"></a-sphere>
-      <a-entity class="station-anim" position="0 1.32 0">
-        <a-box position="0.45 0.35 0" rotation="0 0 -36" width="1.25" height="0.22" depth="0.22" color="#64748b"></a-box>
-        <a-sphere position="0.95 0.72 0" radius="0.22" color="#38bdf8"></a-sphere>
-        <a-box position="1.15 0.62 0.1" width="0.22" height="0.06" depth="0.06" color="#e2e8f0"></a-box>
-        <a-box position="1.15 0.82 -0.1" width="0.22" height="0.06" depth="0.06" color="#e2e8f0"></a-box>
-      </a-entity>
-      <a-text value="UNIDAD MECANICA" align="center" color="#7dd3fc" width="4.5" position="0 2.75 0"></a-text>
-    </a-entity>
+    <!-- Estaciones científicas 3D con mejores gráficos -->
+    <a-entity id="stations-root"></a-entity>
 
-    <!-- Estación 2: Cámara de Cultivo y Bio-Síntesis -->
-    <a-entity
-      id="station-2"
-      class="lab-station gaze-target"
-      data-index="1"
-      data-title="2. Cámara de Cultivo y Bio-Síntesis"
-      data-role="Contención de cepas y tejidos"
-      data-speech="Estación dos: Cámara de cultivo y bio-síntesis. Mantiene muestras biológicas y tejidos bajo presión y temperatura controladas."
-      position="-1.4 0 -5.3"
-      rotation="0 14 0"
-    >
-      <a-box position="0 0.18 0" width="1.72" height="0.36" depth="1.26" color="#111827"></a-box>
-      <a-box position="0 1.15 0" width="1.56" height="1.75" depth="1.06" color="#1e1b2e" material="opacity: 0.52; transparent: true"></a-box>
-      <a-box position="0 1.72 0" width="1.12" height="0.14" depth="0.72" color="#dc2626"></a-box>
-      <a-entity class="station-anim" position="0 1.15 0">
-        <a-octahedron
-          radius="0.34"
-          color="#ef4444"
-          animation="property: rotation; to: 0 360 0; loop: true; dur: 4500; easing: linear"
-        ></a-octahedron>
-        <a-torus
-          radius="0.5"
-          radius-tubular="0.025"
-          color="#f87171"
-          animation="property: rotation; to: 360 180 0; loop: true; dur: 6000; easing: linear"
-        ></a-torus>
-      </a-entity>
-      <a-text value="CAMARA BIO-SINTESIS" align="center" color="#fca5a5" width="4.5" position="0 2.55 0"></a-text>
-    </a-entity>
+    <!-- Cámara VR con rayo central de mirada -->
+    <a-entity id="rig" position="0 1.6 2.8">
+      <a-camera id="vr-camera" look-controls="enabled: true" wasd-controls="enabled: false">
+        <!-- Mirilla central con anillo de carga de 1.2s -->
+        <a-entity id="gaze-reticle" position="0 0 -1.2">
+          <a-ring
+            id="reticle-outer"
+            radius-inner="0.026"
+            radius-outer="0.036"
+            material="color: #0077ff; emissive: #00b7ff; emissiveIntensity: 0.9; side: double"
+          ></a-ring>
+          <a-circle
+            id="reticle-dot"
+            radius="0.008"
+            position="0 0 0.002"
+            material="color: #0050b3; emissive: #009dff; emissiveIntensity: 1"
+          ></a-circle>
+          <a-ring
+            id="reticle-progress"
+            radius-inner="0.042"
+            radius-outer="0.054"
+            theta-start="0"
+            theta-length="0.001"
+            position="0 0 0.003"
+            material="color: #00e5ff; emissive: #00d4ff; emissiveIntensity: 1.2; side: double"
+          ></a-ring>
+        </a-entity>
 
-    <!-- Estación 3: Enlace Remoto y Traducción Táctica -->
-    <a-entity
-      id="station-3"
-      class="lab-station gaze-target"
-      data-index="2"
-      data-title="3. Enlace Remoto y Traducción Táctica"
-      data-role="Comunicación cifrada entre sedes"
-      data-speech="Estación tres: Enlace remoto y traducción táctica. Coordina equipos en distintos sectores con traducción inmediata."
-      position="1.4 0 -5.3"
-      rotation="0 -14 0"
-    >
-      <a-cylinder position="0 0.22 0" radius="1.08" height="0.44" color="#111827"></a-cylinder>
-      <a-torus position="0 0.45 0" rotation="90 0 0" radius="1.02" radius-tubular="0.035" color="#60a5fa"></a-torus>
-      <a-entity class="station-anim" position="0 1.55 0">
-        <a-torus
-          radius="0.62"
-          radius-tubular="0.025"
-          color="#38bdf8"
-          animation="property: rotation; to: 360 360 0; loop: true; dur: 5500; easing: linear"
-        ></a-torus>
-        <a-torus
-          radius="0.44"
-          radius-tubular="0.02"
-          color="#94a3b8"
-          animation="property: rotation; to: -360 180 360; loop: true; dur: 4200; easing: linear"
-        ></a-torus>
-        <a-sphere radius="0.22" color="#60a5fa" wireframe="true"></a-sphere>
-      </a-entity>
-      <a-text value="ENLACE TACTICO" align="center" color="#93c5fd" width="4.5" position="0 2.65 0"></a-text>
-    </a-entity>
-
-    <!-- Estación 4: Red de Sensores y Alerta de Sector -->
-    <a-entity
-      id="station-4"
-      class="lab-station gaze-target"
-      data-index="3"
-      data-title="4. Red de Sensores y Alerta de Sector"
-      data-role="Monitoreo ambiental y niveles de alerta"
-      data-speech="Estación cuatro: Red de sensores y alerta de sector. Vigila el entorno del laboratorio y señala cambios de estado al instante."
-      position="3.8 0 -3.1"
-      rotation="0 -36 0"
-    >
-      <a-box position="0 1.2 0" width="1.22" height="2.4" depth="0.46" color="#111827"></a-box>
-      <a-box position="0 2.42 0" width="1.28" height="0.08" depth="0.52" color="#f59e0b"></a-box>
-      <a-cylinder position="0 2.68 0" radius="0.03" height="0.45" color="#94a3b8"></a-cylinder>
-      <a-sphere position="0 2.92 0" radius="0.08" color="#f59e0b"></a-sphere>
-      <a-sphere class="station-anim" position="0 1.85 0.27" radius="0.18" color="#22c55e"></a-sphere>
-      <a-sphere class="station-anim" position="0 1.32 0.27" radius="0.18" color="#eab308"></a-sphere>
-      <a-sphere class="station-anim" position="0 0.79 0.27" radius="0.18" color="#ef4444"></a-sphere>
-      <a-text value="SENSORES Y ALERTA" align="center" color="#fcd34d" width="4.5" position="0 3.25 0"></a-text>
-    </a-entity>
-
-    <!-- Cámara con seguimiento de cabeza y cursor VR por mirada fija -->
-    <a-entity id="rig" position="0 1.6 0">
-      <a-camera
-        id="vr-camera"
-        look-controls="enabled: true; magicWindowTrackingEnabled: true; touchEnabled: true"
-        wasd-controls="enabled: false"
-      >
-        <a-cursor
-          id="gaze-cursor"
-          fuse="false"
-          raycaster="objects: .gaze-target; far: 25; interval: 80"
-          position="0 0 -1.2"
-          geometry="primitive: ring; radiusInner: 0.022; radiusOuter: 0.04"
-          material="color: #f87171; shader: flat"
-        ></a-cursor>
+        <!-- Raycaster que detecta estaciones en el centro de la mirada -->
+        <a-entity
+          id="gaze-ray"
+          raycaster="objects: .vr-target; far: 18; interval: 50"
+        ></a-entity>
       </a-camera>
+
+      <!-- Controladores VR (Meta Quest / WebXR) -->
+      <a-entity laser-controls="hand: left" raycaster="objects: .vr-target; far: 18"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: .vr-target; far: 18"></a-entity>
     </a-entity>
   </a-scene>
 
   <script>
-    (function buildFloorGrid() {
-      const canvas = document.getElementById('grid-tex');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#090d14';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-      ctx.lineWidth = 2;
-      const step = 64;
-      for (let i = 0; i <= canvas.width; i += step) {
-        ctx.beginPath();
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, canvas.height);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(0, i);
-        ctx.lineTo(canvas.width, i);
-        ctx.stroke();
+    const STATIONS = [
+      {
+        id: "criogenia",
+        label: "CRIOGENIA CUÁNTICA",
+        pos: [-3.4, 0, -2.4],
+        accent: "#009dff",
+        glow: "#00d4ff",
+        narration: "Estación de criogenia cuántica. Cámaras térmicas de precisión estabilizan muestras biológicas a temperaturas ultrabajas mediante campos magnéticos azules."
+      },
+      {
+        id: "biosintesis",
+        label: "BIOSÍNTESIS CELULAR",
+        pos: [0, 0, -4.8],
+        accent: "#0077ff",
+        glow: "#4dd2ff",
+        narration: "Estación de biosíntesis celular. Reactores automatizados ensamblan tejidos y compuestos moleculares en entornos estériles de alta precisión."
+      },
+      {
+        id: "neuro-optica",
+        label: "NEURO-ÓPTICA 2035",
+        pos: [3.4, 0, -2.4],
+        accent: "#0066e6",
+        glow: "#66e0ff",
+        narration: "Estación de neuro-óptica. Sensores láser mapean respuestas sinápticas y proyecciones espaciales en tiempo real."
       }
-    })();
+    ];
 
-    const GAZE_DURATION_MS = 1200;
+    const DWELL_MS = 1200;
+    const stationsRoot = document.getElementById("stations-root");
+    const boardTitle = document.getElementById("board-title");
+    const boardBody = document.getElementById("board-body");
+    const reticleProgress = document.getElementById("reticle-progress");
+    const reticleOuter = document.getElementById("reticle-outer");
+    const gazeRay = document.getElementById("gaze-ray");
+    const sceneEl = document.getElementById("scene");
+    const vrBtn = document.getElementById("vr-start-btn");
 
-    const overlay = document.getElementById('vr-start-overlay');
-    const btnEnterVr = document.getElementById('btn-enter-vr');
-    const sceneEl = document.getElementById('lab-scene');
-    const gazeCursor = document.getElementById('gaze-cursor');
-    const hudTitle = document.getElementById('hud-title');
-    const hudBadge = document.getElementById('hud-badge');
-    const hudText = document.getElementById('hud-text');
-    const metaRole = document.getElementById('meta-role');
-    const metaMode = document.getElementById('meta-mode');
-    const vrPanelTitle = document.getElementById('vr-panel-title');
-    const vrPanelBody = document.getElementById('vr-panel-body');
-    const vrBtnNext = document.getElementById('vr-btn-next');
-    const vrBtnSpeak = document.getElementById('vr-btn-speak');
-    const btnReplay = document.getElementById('btn-replay');
-    const btnSwitchVoice = document.getElementById('btn-switch-voice');
-    const btnStopVoice = document.getElementById('btn-stop-voice');
-    const btnNextStation = document.getElementById('btn-next-station');
+    let activeStationId = null;
+    let hoveredStationId = null;
+    let dwellStart = null;
+    let triggeredForCurrentHover = false;
 
-    const stations = Array.from(document.querySelectorAll('.lab-station'));
-    let currentIndex = 0;
-    let lastSpeech = '';
-    let activeGazeTimer = null;
-    let activeGazeTarget = null;
-    let spanishVoicesCache = [];
-    let selectedVoiceIndex = 0;
-
-    function refreshSpanishVoices() {
-      if (!('speechSynthesis' in window)) return [];
-      const all = window.speechSynthesis.getVoices();
-      const filtered = all.filter((v) => {
-        const lang = (v.lang || '').toLowerCase().replace('_', '-');
-        const name = (v.name || '').toLowerCase();
-        return (lang.startsWith('es') || name.includes('español') || name.includes('spanish'))
-          && !name.includes('espeak');
-      });
-
-      const maleHints = [
-        'jorge', 'raul', 'raúl', 'diego', 'pablo', 'carlos', 'alvaro', 'álvaro',
-        'enrique', 'alonso', 'miguel', 'pedro', 'tomas', 'tomás', 'bruno',
-        'alejandro', 'male', 'hombre', 'mateo', 'sebastian', 'sebastián',
-        'es-us', 'es_us', 'es-es', 'es_es', 'es-ar', 'es_ar'
-      ];
-      const femaleHints = [
-        'paulina', 'sofia', 'sofía', 'camila', 'elena', 'lucia', 'lucía',
-        'maria', 'maría', 'female', 'mujer', 'monica', 'mónica', 'ximena',
-        'dalia', 'paloma', 'lupe', 'penelope', 'penélope', 'mia', 'sabina'
-      ];
-
-      filtered.sort((a, b) => {
-        const aKey = `${a.name} ${a.lang}`.toLowerCase();
-        const bKey = `${b.name} ${b.lang}`.toLowerCase();
-        let scoreA = 0;
-        let scoreB = 0;
-        if (maleHints.some((h) => aKey.includes(h))) scoreA += 10;
-        if (maleHints.some((h) => bKey.includes(h))) scoreB += 10;
-        if (femaleHints.some((h) => aKey.includes(h))) scoreA -= 12;
-        if (femaleHints.some((h) => bKey.includes(h))) scoreB -= 12;
-        if (!a.localService) scoreA += 2;
-        if (!b.localService) scoreB += 2;
-        return scoreB - scoreA;
-      });
-
-      spanishVoicesCache = filtered;
-      return filtered;
-    }
-
-    function speakSpanish(text) {
-      if (!('speechSynthesis' in window) || !text) return;
-      lastSpeech = text;
+    // Voz de Google (Web Speech API) configurada con tono masculino y ritmo natural
+    function speakGoogleVoice(text) {
+      if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const voices = spanishVoicesCache.length ? spanishVoicesCache : refreshSpanishVoices();
-      const chosen = voices[selectedVoiceIndex % Math.max(voices.length, 1)] || null;
 
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = chosen && chosen.lang ? chosen.lang : 'es-US';
-      utterance.rate = 1.0;
-      utterance.pitch = 0.94;
-      if (chosen) {
-        utterance.voice = chosen;
-        metaMode.textContent = `Voz: ${chosen.name.slice(0, 22)}`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-MX";
+      utter.pitch = 0.94;
+      utter.rate = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const spanishVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+      const preferredMale = spanishVoices.find(v =>
+        /jorge|diego|carlos|mateo|pablo|alvaro|enrique|male|google español/i.test(v.name)
+      );
+      if (preferredMale) {
+        utter.voice = preferredMale;
+      } else if (spanishVoices.length > 0) {
+        utter.voice = spanishVoices[0];
       }
-      window.speechSynthesis.speak(utterance);
+
+      window.speechSynthesis.speak(utter);
     }
 
-    if ('speechSynthesis' in window) {
-      refreshSpanishVoices();
-      window.speechSynthesis.onvoiceschanged = refreshSpanishVoices;
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
     }
 
-    function highlightStation(stationEl) {
-      stations.forEach((st) => st.setAttribute('scale', '1 1 1'));
-      stationEl.setAttribute('scale', '1.08 1.08 1.08');
-    }
-
-    function activateStation(stationEl, forceSpeak = true) {
-      const idx = Number(stationEl.getAttribute('data-index') || 0);
-      currentIndex = idx;
-      const title = stationEl.getAttribute('data-title') || 'Estación 2035';
-      const role = stationEl.getAttribute('data-role') || 'Sector científico';
-      const speech = stationEl.getAttribute('data-speech') || '';
-
-      hudTitle.textContent = `Ficha · ${title}`;
-      hudBadge.textContent = `Estación ${idx + 1} de ${stations.length}`;
-      hudText.textContent = speech;
-      metaRole.textContent = role;
-
-      vrPanelTitle.setAttribute('value', title.toUpperCase());
-      vrPanelBody.setAttribute('value', `${role}\n${speech.slice(0, 76)}...`);
-
-      highlightStation(stationEl);
-      if (speech && forceSpeak) {
-        speakSpanish(speech);
-      }
-    }
-
-    function goNextStation() {
-      const nextIdx = (currentIndex + 1) % stations.length;
-      activateStation(stations[nextIdx], true);
-    }
-
-    function clearGazeTimer() {
-      if (activeGazeTimer) {
-        clearTimeout(activeGazeTimer);
-        activeGazeTimer = null;
-      }
-      activeGazeTarget = null;
-      gazeCursor.setAttribute('material', 'color: #f87171; shader: flat');
-      gazeCursor.setAttribute('scale', '1 1 1');
-    }
-
-    function bindGazeAndClick(el, onTrigger, labelForStatus) {
-      const startGaze = () => {
-        if (activeGazeTarget === el && activeGazeTimer) return;
-        clearGazeTimer();
-        activeGazeTarget = el;
-        metaMode.textContent = `Fijando: ${labelForStatus} (1.2s)`;
-        vrPanelBody.setAttribute('value', `Mantén la mirada en:\n${labelForStatus}`);
-        gazeCursor.setAttribute('material', 'color: #facc15; shader: flat');
-        gazeCursor.setAttribute('scale', '1.55 1.55 1.55');
-
-        activeGazeTimer = setTimeout(() => {
-          if (activeGazeTarget !== el) return;
-          activeGazeTimer = null;
-          activeGazeTarget = null;
-          gazeCursor.setAttribute('material', 'color: #4ade80; shader: flat');
-          gazeCursor.setAttribute('scale', '1.75 1.75 1.75');
-          onTrigger();
-          setTimeout(() => {
-            if (!activeGazeTarget) {
-              gazeCursor.setAttribute('material', 'color: #f87171; shader: flat');
-              gazeCursor.setAttribute('scale', '1 1 1');
-            }
-          }, 300);
-        }, GAZE_DURATION_MS);
-      };
-
-      const stopGaze = () => {
-        if (activeGazeTarget === el) {
-          clearGazeTimer();
-          metaMode.textContent = 'Esperando fijación';
-        }
-      };
-
-      el.addEventListener('mouseenter', startGaze);
-      el.addEventListener('mouseleave', stopGaze);
-      el.addEventListener('click', () => {
-        clearGazeTimer();
-        gazeCursor.setAttribute('material', 'color: #4ade80; shader: flat');
-        setTimeout(() => {
-          if (!activeGazeTarget) {
-            gazeCursor.setAttribute('material', 'color: #f87171; shader: flat');
-            gazeCursor.setAttribute('scale', '1 1 1');
-          }
-        }, 300);
-        onTrigger();
+    function setProgressRing(ratio) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      const angle = Math.max(0.001, clamped * 360);
+      reticleProgress.setAttribute("theta-length", angle.toFixed(2));
+      reticleOuter.setAttribute("material", {
+        color: clamped > 0 ? "#00e5ff" : "#0077ff",
+        emissive: clamped > 0 ? "#00e5ff" : "#00b7ff",
+        emissiveIntensity: clamped > 0 ? 1.3 : 0.9,
+        side: "double"
       });
     }
 
-    stations.forEach((station) => {
-      const title = station.getAttribute('data-title') || 'Estación 2035';
-      bindGazeAndClick(station, () => activateStation(station, true), title);
+    function selectStation(station) {
+      activeStationId = station.id;
+      boardTitle.setAttribute("value", station.label);
+      boardBody.setAttribute("value", station.narration);
+
+      STATIONS.forEach(s => {
+        const ring = document.getElementById(`base-ring-${s.id}`);
+        const core = document.getElementById(`core-${s.id}`);
+        const isSelected = s.id === station.id;
+        if (ring) {
+          ring.setAttribute("material", {
+            color: isSelected ? "#00e5ff" : s.accent,
+            emissive: isSelected ? "#00e5ff" : s.glow,
+            emissiveIntensity: isSelected ? 1.4 : 0.75,
+            side: "double"
+          });
+        }
+        if (core) {
+          core.setAttribute("scale", isSelected ? "1.18 1.18 1.18" : "1 1 1");
+        }
+      });
+
+      speakGoogleVoice(station.narration);
+    }
+
+    // Construir cada estación 3D con base, columnas, núcleo, anillo y hitbox interactivo
+    STATIONS.forEach(station => {
+      const group = document.createElement("a-entity");
+      group.setAttribute("id", `station-${station.id}`);
+      group.setAttribute("position", `${station.pos[0]} ${station.pos[1]} ${station.pos[2]}`);
+      group.setAttribute("look-at", "[camera]");
+
+      // Base metálica blanca con aro azul brillante
+      const base = document.createElement("a-cylinder");
+      base.setAttribute("radius", "1.05");
+      base.setAttribute("height", "0.24");
+      base.setAttribute("position", "0 0.12 0");
+      base.setAttribute("material", "color: #ffffff; metalness: 0.65; roughness: 0.2");
+
+      const baseRing = document.createElement("a-ring");
+      baseRing.setAttribute("id", `base-ring-${station.id}`);
+      baseRing.setAttribute("rotation", "-90 0 0");
+      baseRing.setAttribute("radius-inner", "1.08");
+      baseRing.setAttribute("radius-outer", "1.24");
+      baseRing.setAttribute("position", "0 0.02 0");
+      baseRing.setAttribute("material", `color: ${station.accent}; emissive: ${station.glow}; emissiveIntensity: 0.75; side: double`);
+
+      // Tres pilares estilizados
+      [-0.55, 0.55].forEach(xOff => {
+        const strut = document.createElement("a-cylinder");
+        strut.setAttribute("radius", "0.045");
+        strut.setAttribute("height", "1.65");
+        strut.setAttribute("position", `${xOff} 1.05 -0.15`);
+        strut.setAttribute("material", "color: #d8ecff; metalness: 0.7; roughness: 0.2");
+        group.appendChild(strut);
+      });
+
+      // Núcleo central animado + aro orbital
+      const core = document.createElement("a-entity");
+      core.setAttribute("id", `core-${station.id}`);
+      core.setAttribute("position", "0 1.35 0");
+
+      const innerCrystal = document.createElement("a-dodecahedron");
+      innerCrystal.setAttribute("radius", "0.42");
+      innerCrystal.setAttribute("animation", "property: rotation; to: 360 360 0; loop: true; dur: 8000; easing: linear");
+      innerCrystal.setAttribute("material", `color: ${station.glow}; emissive: ${station.accent}; emissiveIntensity: 0.95; metalness: 0.35; roughness: 0.15`);
+
+      const orbitRing = document.createElement("a-torus");
+      orbitRing.setAttribute("radius", "0.68");
+      orbitRing.setAttribute("tube", "0.025");
+      orbitRing.setAttribute("rotation", "55 20 0");
+      orbitRing.setAttribute("animation", "property: rotation; to: 55 380 360; loop: true; dur: 6500; easing: linear");
+      orbitRing.setAttribute("material", "color: #00b7ff; emissive: #00d4ff; emissiveIntensity: 1.1");
+
+      core.appendChild(innerCrystal);
+      core.appendChild(orbitRing);
+
+      // Etiqueta 3D flotante
+      const titleTag = document.createElement("a-text");
+      titleTag.setAttribute("value", station.label);
+      titleTag.setAttribute("align", "center");
+      titleTag.setAttribute("color", "#005bb5");
+      titleTag.setAttribute("width", "3.2");
+      titleTag.setAttribute("position", "0 2.35 0");
+
+      // Área de detección de mirada/rayo
+      const hitMesh = document.createElement("a-cylinder");
+      hitMesh.setAttribute("class", "vr-target");
+      hitMesh.setAttribute("radius", "1.15");
+      hitMesh.setAttribute("height", "2.6");
+      hitMesh.setAttribute("position", "0 1.3 0");
+      hitMesh.setAttribute("material", "opacity: 0; transparent: true; depthWrite: false");
+      hitMesh.dataset.stationId = station.id;
+
+      group.appendChild(base);
+      group.appendChild(baseRing);
+      group.appendChild(core);
+      group.appendChild(titleTag);
+      group.appendChild(hitMesh);
+      stationsRoot.appendChild(group);
     });
 
-    bindGazeAndClick(vrBtnNext, goNextStation, 'Siguiente estación');
-    bindGazeAndClick(vrBtnSpeak, () => {
-      if (lastSpeech) speakSpanish(lastSpeech);
-    }, 'Repetir voz');
+    // Evaluación de mirada continua (1.2s) sin depender de fuse ni toques táctiles
+    AFRAME.registerComponent("gaze-dwell-tracker", {
+      tick: function (time) {
+        const raycasterComp = gazeRay.components.raycaster;
+        const intersected = raycasterComp && raycasterComp.intersectedEls && raycasterComp.intersectedEls[0];
+        const targetStationId = intersected && intersected.dataset ? intersected.dataset.stationId : null;
 
-    btnReplay.addEventListener('click', () => {
-      if (lastSpeech) speakSpanish(lastSpeech);
-    });
+        if (!targetStationId) {
+          hoveredStationId = null;
+          dwellStart = null;
+          triggeredForCurrentHover = false;
+          setProgressRing(0);
+          return;
+        }
 
-    btnSwitchVoice.addEventListener('click', () => {
-      const voices = refreshSpanishVoices();
-      if (voices.length > 0) {
-        selectedVoiceIndex = (selectedVoiceIndex + 1) % voices.length;
-      }
-      speakSpanish(lastSpeech || 'Prueba de voz masculina en el laboratorio dos mil treinta y cinco.');
-    });
+        if (hoveredStationId !== targetStationId) {
+          hoveredStationId = targetStationId;
+          dwellStart = time;
+          triggeredForCurrentHover = false;
+          setProgressRing(0.05);
+          return;
+        }
 
-    btnStopVoice.addEventListener('click', () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    });
+        if (triggeredForCurrentHover || dwellStart === null) {
+          return;
+        }
 
-    btnNextStation.addEventListener('click', goNextStation);
+        const elapsed = time - dwellStart;
+        const progress = elapsed / DWELL_MS;
+        setProgressRing(progress);
 
-    function triggerEnterVR() {
-      try {
-        if (typeof sceneEl.enterVR === 'function') {
-          const result = sceneEl.enterVR();
-          if (result && typeof result.catch === 'function') {
-            result.catch(() => {});
+        if (elapsed >= DWELL_MS) {
+          triggeredForCurrentHover = true;
+          setProgressRing(1);
+          const stationObj = STATIONS.find(s => s.id === targetStationId);
+          if (stationObj) {
+            selectStation(stationObj);
           }
         }
-      } catch (err) {
-        console.warn('No se pudo activar VR automáticamente:', err);
       }
-    }
+    });
 
-    async function requestHeadTrackingAndVR() {
-      if (
-        typeof DeviceOrientationEvent !== 'undefined' &&
-        typeof DeviceOrientationEvent.requestPermission === 'function'
-      ) {
-        try {
-          await DeviceOrientationEvent.requestPermission();
-        } catch (err) {
-          console.warn('Permiso de orientación:', err);
-        }
+    sceneEl.setAttribute("gaze-dwell-tracker", "");
+
+    // Botón para entrar directo a VR y desbloquear síntesis de voz en el visor
+    vrBtn.addEventListener("click", () => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+        const welcome = new SpeechSynthesisUtterance("Modo realidad virtual activado. Dirige la mirada hacia una estación.");
+        welcome.lang = "es-MX";
+        welcome.pitch = 0.94;
+        welcome.rate = 1.0;
+        window.speechSynthesis.speak(welcome);
       }
-
-      if (
-        typeof DeviceMotionEvent !== 'undefined' &&
-        typeof DeviceMotionEvent.requestPermission === 'function'
-      ) {
-        try {
-          await DeviceMotionEvent.requestPermission();
-        } catch (err) {
-          console.warn('Permiso de movimiento:', err);
-        }
+      if (sceneEl.enterVR) {
+        sceneEl.enterVR().catch(() => {});
       }
+      vrBtn.classList.add("hidden");
+    });
 
-      overlay.style.display = 'none';
-      const initialSpeech = 'Sector bio-científico activo. Mantén la mirada fija en una estación para abrir su ficha.';
-      lastSpeech = initialSpeech;
-      speakSpanish(initialSpeech);
+    sceneEl.addEventListener("enter-vr", () => {
+      vrBtn.classList.add("hidden");
+    });
 
-      if (sceneEl.hasLoaded) {
-        triggerEnterVR();
-      } else {
-        sceneEl.addEventListener('loaded', triggerEnterVR, { once: true });
-      }
-    }
-
-    btnEnterVr.addEventListener('click', requestHeadTrackingAndVR);
+    sceneEl.addEventListener("exit-vr", () => {
+      vrBtn.classList.remove("hidden");
+    });
   </script>
 </body>
 </html>
